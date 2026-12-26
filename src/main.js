@@ -349,12 +349,20 @@ $("close").onclick = () => $("modal").close();
 $("modal").onclick = (e) => {
   if (e.target === $("modal")) $("modal").close();
 };
-$("help").onclick = $("about").onclick = () =>
+$("about").onclick = () =>
   openModal(
     "How AdPilot reviews a video",
     "<p>Upload or drop a browser-playable video. AdPilot samples up to 60 frames locally. A MobileNet V2 vision model compares visual features to spot scene changes alongside pixel differences.</p>" +
       "<p>The score combines opening movement and brightness (40%), contrast (30%) and pacing (30%). These are editing cues, not sales forecasts. Audio, words and marketing claims aren’t evaluated.</p>" +
       "<p>Click an insight to seek to its frame. Drag the timeline to scrub, use Space to play and the arrow keys to step one second. Switch to A/B test plan for a proposed experiment.</p>",
+  );
+$("help").onclick = () =>
+  openModal(
+    "What is AdPilot?",
+    "<p>Marketing teams run several versions of an ad, then have to decide which one gets the rest of the money. The cheapest one is not always allowed: it may bring too many returns, or break a rule about what the video shows.</p>" +
+      "<p><b>Agent</b> reads the sales reports and the client’s rules, watches each video and splits the budget. It says why it refused each ad and keeps back money it cannot justify.</p>" +
+      "<p><b>Video review</b> scores any clip you upload, on your own device. <b>Library</b> holds the clips.</p>" +
+      "<p>Amazon Nova 2 Lite reads and watches. Python does the arithmetic and makes the decision.</p>",
   );
 $("rename").onclick = () => {
   openModal(

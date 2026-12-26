@@ -4,7 +4,7 @@
 
 ### [Try the live demo](https://tln2mbuvy4aysejn4yg25uzkai0ulhbr.lambda-url.ap-south-1.on.aws/)
 
-Pick a campaign and press **Run agent**. No account needed. The three brands and every report are fictional.
+Pick a client, guess which ad you would fund, then press **Let the agent decide**. No account needed. The three brands and every report are fictional.
 
 ![The agent's evidence: frames it checked and the ad it refused](docs/agent.png)
 

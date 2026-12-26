@@ -9,6 +9,7 @@ creative media and one request per row. Run from the repository root:
 from __future__ import annotations
 
 import csv
+import json
 import shutil
 import sqlite3
 import subprocess
@@ -264,7 +265,39 @@ def build_tables():
              "playbacks_at_end,cta_clicks,reported_on", segments)
 
 
+# Plain words for the screen. The agent never reads these: it works from the
+# request, the reports and the videos.
+STORIES = {
+    "case_01": {
+        "tab": "a soda launch",
+        "pitch": "Sola is launching a new soda and has {budget} left for ads. Three versions of its video "
+                 "have already run. Which one should get the money?",
+        "unit": "order", "units": "orders", "bad": "returned", "shot": "the Sola can",
+        "rules": ["No more than {limit}% of orders returned", "The Sola can must appear in the first second"],
+        "ads": {"ad_01": ["Citrus Rush", "Opens on the can"], "ad_02": ["Offer First", "Opens on the offer card"],
+                "ad_03": ["Slice First", "Opens on an orange slice"]},
+    },
+    "case_02": {
+        "tab": "watch pre-orders",
+        "pitch": "Orbit wants paid pre-orders for its new watch and has {budget} to spend. A video ad and a "
+                 "text ad have run in Dubai. Singapore is still waiting for results.",
+        "unit": "pre-order", "units": "pre-orders", "bad": "cancelled",
+        "rules": ["No more than {limit}% of pre-orders cancelled", "Never fund results that are not final"],
+        "ads": {"ad_04": ["Watch film", "Video of the watch"], "ad_05": ["Text ad", "Words only"]},
+    },
+    "case_03": {
+        "tab": "skincare samples",
+        "pitch": "Luma is sending out serum samples and has {budget} to spend. A video ad and a text ad have "
+                 "run. The text ad is cheaper.",
+        "unit": "sample", "units": "samples", "bad": "rejected", "shot": "the serum bottle",
+        "rules": ["No more than {limit}% of sample requests rejected", "The ad must show the serum bottle"],
+        "ads": {"ad_06": ["Rose Dew film", "Video with the bottle"], "ad_07": ["Text ad", "Words only"]},
+    },
+}
+
+
 def build_documents():
+    (DATA / "stories.json").write_text(json.dumps(STORIES, indent=1), encoding="utf-8", newline="\n")
     header = "case_id,allocations_json,unallocated_budget_usd,decision_metrics_json,"
     header += "creative_recommendations_json,comparisons_json,evidence_refs_json,rationale\n"
     (DATA / "output.csv").write_text(header, encoding="utf-8", newline="\n")

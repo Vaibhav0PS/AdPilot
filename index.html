@@ -18,7 +18,7 @@
             <i data-lucide="bot"></i>Agent
           </button>
           <button id="studio">
-            <i data-lucide="panels-top-left"></i>Studio
+            <i data-lucide="panels-top-left"></i>Video review
           </button>
           <button id="library">
             <i data-lucide="folder-closed"></i>Library
@@ -41,27 +41,60 @@
     </header>
     <main class="wrap">
       <section id="agent">
-        <div class="heading">
-          <h1>Where should the next dollar go?</h1>
-          <div class="details">The agent checks the evidence, watches every creative and holds back what it can't justify. Demo brands and data are fictional.</div>
+        <div class="hero">
+          <div>
+            <p class="eyebrow">An AI agent for marketing budgets</p>
+            <h1>Which ad deserves your next dollar?</h1>
+            <p class="lede">AdPilot reads your sales reports and your client's rules, <b>watches every video</b>, then splits the budget and explains each ad it refuses.</p>
+          </div>
+          <ol class="how">
+            <li><b>1</b>You give it a budget and the client's rules</li>
+            <li><b>2</b>It checks the reports and watches the videos</li>
+            <li><b>3</b>You get a spending plan, with the reasons</li>
+          </ol>
+        </div>
+
+        <div class="clientbar">
+          <span>Pick a demo client (made-up brands and data)</span>
+          <div id="cases" role="radiogroup" aria-label="Client"></div>
           <button class="llm" id="llm" title="Check the model connection again">Connecting…</button>
         </div>
-        <div class="agentGrid">
-          <div class="ask">
-            <div id="cases" role="radiogroup" aria-label="Client request"></div>
-            <p class="question" id="question"></p>
-            <label for="aBudget">Budget <output for="aBudget" id="aFunds"></output></label>
-            <input type="range" id="aBudget" min="100" max="3000" step="50" />
-            <label for="aLimit"><span id="limitName">Limit</span> <output for="aLimit" id="aCeiling"></output></label>
-            <input type="range" id="aLimit" min="1" max="15" step="1" />
-            <label for="aCutoff">Evidence through <output for="aCutoff" id="aAsOf"></output></label>
-            <input type="range" id="aCutoff" min="14" max="22" step="1" />
-            <small class="hint">Reports published after this date are ignored.</small>
-            <button class="primary" id="runAgent" disabled><i data-lucide="play"></i>Run agent</button>
-            <button id="runOffline" disabled>Run without the model (rules only)</button>
+
+        <div class="situation">
+          <p id="situation"></p>
+          <div class="rules"><span>Client's rules</span><ul id="rules"></ul></div>
+          <div id="ads"></div>
+          <div class="go">
+            <button class="primary" id="runAgent" disabled><i data-lucide="play"></i>Let the agent decide</button>
+            <span id="pickHint" role="status"></span>
           </div>
-          <ol id="feed" aria-live="polite"></ol>
-          <aside id="verdict"></aside>
+          <div class="extras">
+            <details>
+              <summary>Change the budget or rules</summary>
+              <div class="dials">
+                <label for="aBudget">Budget <output for="aBudget" id="aFunds"></output>
+                  <input type="range" id="aBudget" min="100" max="3000" step="50" /></label>
+                <label for="aLimit"><span id="limitName">Limit</span> <output for="aLimit" id="aCeiling"></output>
+                  <input type="range" id="aLimit" min="1" max="15" step="1" /></label>
+                <label for="aCutoff">Reports published by <output for="aCutoff" id="aAsOf"></output>
+                  <input type="range" id="aCutoff" min="14" max="22" step="1" /></label>
+              </div>
+              <button id="runOffline" disabled>Run without the AI model, to see what it adds</button>
+            </details>
+            <details>
+              <summary>Read the client's message (this is what the agent receives)</summary>
+              <p class="question" id="question"></p>
+            </details>
+          </div>
+        </div>
+
+        <div id="run" hidden>
+          <ol id="pipeline" aria-live="polite"></ol>
+          <div id="verdict"></div>
+          <details id="proof">
+            <summary>See how the agent got there: every rule, number and frame</summary>
+            <ol id="feed"></ol>
+          </details>
         </div>
       </section>
       <section id="desk" hidden>

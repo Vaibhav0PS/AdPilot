@@ -1,4 +1,5 @@
-// The campaign agent screen. The Python agent does the work; this file shows it.
+// The agent screen. The Python agent does the work; this file tells it as a story:
+// the situation, a guess from the viewer, the agent's answer, then the proof.
 import "./agent.css";
 
 const $ = (id) => document.getElementById(id);
@@ -7,41 +8,31 @@ const esc = (x) =>
     /[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
   );
-const usd = (cents) =>
-  "$" + (cents / 100).toLocaleString("en-US", { maximumFractionDigits: 2 });
+const dollars = (x) => "$" + x.toLocaleString("en-US", { maximumFractionDigits: 2 });
+const usd = (cents) => dollars(cents / 100);
+const unitPrice = (x) => "$" + x.toFixed(2);
+const pct = (bad, of) => +((100 * bad) / of).toFixed(1) + "%";
 const words = (x) => String(x ?? "").replace(/_/g, " ");
 const plural = (n, one, many = one + "s") => n + " " + (n === 1 ? one : many);
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const COLORS = ["#cefb68", "#96bcff", "#f6bd76", "#bea4fa", "#7fe0c4"];
+// key, label while working, label when done
 const STEPS = [
-  ["gather", "Retrieving evidence", "Retrieved the evidence"],
-  ["extract", "Reading the request and rules", "Read the request and rules"],
-  ["metrics", "Measuring each delivery", "Measured each delivery"],
-  ["requirements", "Watching the creatives", "Watched the creatives"],
-  ["candidates", "Checking every placement", "Checked every placement"],
-  ["allocate", "Splitting the budget", "Split the budget"],
-  ["comparisons", "Designing the next test", "Designed the next test"],
-  ["write", "Writing and fact-checking", "Wrote the plan and checked it"],
+  ["gather", "Pull the sales reports", "Pulled the reports"],
+  ["extract", "Read the client's rules", "Read the rules"],
+  ["metrics", "Work out cost per order", "Did the maths"],
+  ["requirements", "Watch the videos", "Watched the videos"],
+  ["candidates", "Rule out rule-breakers", "Ruled out rule-breakers"],
+  ["allocate", "Split the money", "Split the money"],
+  ["comparisons", "Plan the next test", "Looked at tests"],
+  ["write", "Check every number", "Checked every number"],
 ];
-const BLOCKERS = {
-  secondary_fail: "misses the limit",
-  secondary_pending: "limit result still pending",
-  secondary_unavailable: "no limit result",
-  outcome_pending: "results still pending",
-  outcome_unavailable: "no results yet",
-  zero_outcomes: "no results",
-  ineligible_scope: "placement not approved",
-  creative_requirement: "creative fails the client's rule",
-  requirement_failed: "creative fails the client's rule",
-  requirement_unverified: "creative rule not verified",
-  zero_cap: "closed by a spend limit",
-  no_remaining_room: "no room left under the cap",
-};
-const reason = (code) => BLOCKERS[code] || words(code);
 const mediaUrl = (path) => "./api/media/" + path.replace(/^media\//, "");
 
 export function campaignAgent({ openModal, inspect, draw }) {
   let cases = [],
     picked,
+    guess = null,
     status = null,
     controller,
     ctx,
@@ -50,16 +41,10 @@ export function campaignAgent({ openModal, inspect, draw }) {
     live = false;
 
   const request = () => picked?.request;
-  const adName = (id) => {
-    const ad = ctx?.ads[id];
-    if (!ad) return id;
-    const file = ad.media?.split("/").pop().replace(/\.\w+$/, "");
-    return ad.brand + " · " + (file ? words(file).replace(/-/g, " ") : "text ad");
-  };
-  const place = (id) => {
-    const s = ctx?.scopes[id];
-    return s ? s.region + " " + words(s.channel).replace(/^\w+ /, "") : id;
-  };
+  const story = () => ctx.story;
+  const adName = (id) => ctx?.story.ads[id]?.[0] ?? id;
+  const city = (id) => ctx?.scopes[id]?.region ?? id;
+  const limit = () => Number($("aLimit").value);
   const thumb = (adId, seconds = 0.4) => {
     const path = ctx?.ads[adId]?.media;
     return path
@@ -71,37 +56,74 @@ export function campaignAgent({ openModal, inspect, draw }) {
     String(text ?? "")
       .replace(/^case_\d+: /, "")
       .replace(/ad_\d+/g, (id) => adName(id))
-      .replace(/scope_\d+( \([^)$]*\))?/g, (m) => place(m.split(" ")[0]));
+      .replace(/scope_\d+( \([^)$]*\))?/g, (m) => city(m.split(" ")[0]));
 
-  // ---------------------------------------------------------------- inputs
-  function choose(item) {
-    picked = item;
-    controller?.abort();
-    const r = item.request;
-    $("aBudget").value = r.budget_usd;
-    $("aBudget").max = Math.max(3000, r.budget_usd * 2);
-    $("aLimit").value = r.secondary_limit_pct;
-    $("aCutoff").value = r.as_of.slice(-2);
-    for (const b of $("cases").children)
-      b.setAttribute("aria-checked", String(b.dataset.id === item.case_id));
-    ctx = item;
-    steps = {};
-    result = null;
-    inputs();
-    feed();
-    verdict();
+  // ---------------------------------------------------------- the situation
+  const perAd = () =>
+    Object.keys(ctx.ads).map((id) => ({
+      id,
+      rows: Object.values(ctx.deliveries)
+        .filter((d) => d.ad === id)
+        .sort((a, b) => city(a.scope).localeCompare(city(b.scope))),
+    }));
+
+  function adCards() {
+    const ads = perAd();
+    const costs = ads.flatMap((a) => a.rows.filter((r) => r.orders).map((r) => r.spend / r.orders));
+    const cheapest = Math.min(...costs);
+    $("ads").style.setProperty("--n", ads.length);
+    $("ads").innerHTML = ads
+      .map(({ id, rows }) => {
+        const ad = ctx.ads[id];
+        const best = rows.some((r) => r.orders && r.spend / r.orders === cheapest);
+        const media = ad.media
+          ? `<video src="${esc(mediaUrl(ad.media))}" muted loop autoplay playsinline></video>`
+          : `<div class="textad"><p>${esc(ad.copy)}</p><span>${esc(ad.cta)}</span></div>`;
+        const table = rows
+          .map((r) => {
+            if (!r.orders)
+              return `<tr><th>${esc(city(r.scope))}</th><td colspan="2">results not in yet</td></tr>`;
+            const back = r.bad == null ? "not in yet" : `${pct(r.bad, r.of)} ${story().bad}`;
+            return `<tr><th>${esc(city(r.scope))}</th><td><b>${unitPrice(r.spend / r.orders)}</b> per ${story().unit}</td><td>${esc(back)}</td></tr>`;
+          })
+          .join("");
+        const [name, note] = story().ads[id];
+        return `<button class="ad" data-ad="${esc(id)}" aria-pressed="${guess === id}">
+          <span class="screen">${media}${best ? '<em class="cheap">Cheapest</em>' : ""}<em class="yours">Your pick</em></span>
+          <span class="who"><strong>${esc(name)}</strong><small>${esc(note)}</small></span>
+          <table>${table}</table></button>`;
+      })
+      .join("");
+    for (const card of $("ads").children)
+      card.onclick = () => {
+        guess = guess === card.dataset.ad ? null : card.dataset.ad;
+        for (const other of $("ads").children)
+          other.setAttribute("aria-pressed", String(other.dataset.ad === guess));
+        hint();
+        if (steps.allocate && !controller) verdict();
+      };
   }
+  function hint() {
+    $("pickHint").textContent = guess
+      ? `Your guess: ${adName(guess)}. Now see what the agent does.`
+      : "First, guess: which ad would you fund? Click one.";
+  }
+
   function inputs() {
     const r = request();
     if (!r) return;
-    $("aFunds").value = "$" + Number($("aBudget").value).toLocaleString("en-US");
-    $("aCeiling").value = Number($("aLimit").value) + "%";
+    const funds = dollars(Number($("aBudget").value));
+    $("aFunds").value = funds;
+    $("aCeiling").value = limit() + "%";
     $("aAsOf").value = $("aCutoff").value + " Dec";
     $("limitName").textContent = "Max. " + words(r.secondary_metric);
-    let text = r.question;
-    const old = "$" + Number(r.budget_usd).toLocaleString("en-US");
-    text = text.replace(old, $("aFunds").value);
-    text = text.replace(new RegExp("\\b" + Number(r.secondary_limit_pct) + "%"), $("aCeiling").value);
+    $("situation").innerHTML = esc(story().pitch).replace("{budget}", `<b>${funds}</b>`);
+    $("rules").innerHTML = story()
+      .rules.map((rule) => `<li>${esc(rule.replace("{limit}", limit()))}</li>`)
+      .join("");
+    let text = r.question
+      .replace(dollars(Number(r.budget_usd)), funds)
+      .replace(new RegExp("\\b" + Number(r.secondary_limit_pct) + "%"), limit() + "%");
     let html = esc(text);
     const read = steps.extract?.data.texts.find((t) => t.field === "question");
     for (const rule of read?.rules || [])
@@ -109,36 +131,168 @@ export function campaignAgent({ openModal, inspect, draw }) {
     $("question").innerHTML = html;
   }
 
-  const creatives = () =>
-    Object.keys(ctx?.ads || {}).filter((id) => ctx.ads[id].media);
+  function reset() {
+    controller?.abort();
+    controller = null;
+    steps = {};
+    result = null;
+    ctx = picked;
+    $("run").hidden = true;
+    $("proof").open = false;
+    $("runOffline").disabled = false;
+    $("runAgent").disabled = !status?.llm.ready;
+  }
+  function choose(item) {
+    picked = item;
+    guess = null;
+    reset();
+    const r = item.request;
+    $("aBudget").max = Math.max(3000, r.budget_usd * 2);
+    $("aBudget").value = r.budget_usd;
+    $("aLimit").value = r.secondary_limit_pct;
+    $("aCutoff").value = r.as_of.slice(-2);
+    for (const b of $("cases").children)
+      b.setAttribute("aria-checked", String(b.dataset.id === item.case_id));
+    inputs();
+    adCards();
+    hint();
+  }
 
-  // ------------------------------------------------------------- live feed
+  // ------------------------------------------------------------- the answer
+  function metric(ad, scope) {
+    return steps.metrics?.data.deliveries.find((m) => m.ad_id === ad && m.scope_id === scope);
+  }
+
+  // The agent's reason codes, in words a client would use.
+  function why(r) {
+    const m = metric(r.ad_id, r.scope_id);
+    if (r.reason.includes("pending")) {
+      const day = r.detail.match(/\d{4}-\d{2}-(\d{2})/)?.[1];
+      return `The results are not final${day ? ` until ${+day} Dec` : ""}, so it won't bet on them yet.`;
+    }
+    if (r.reason === "secondary_fail" && m)
+      return `${pct(m.secondary_numerator, m.secondary_denominator)} of ${story().units} were ${story().bad}. The client's limit is ${limit()}%.`;
+    if (r.reason.startsWith("creative")) {
+      const check = steps.requirements?.data.checks.find((c) => c.ad_id === r.ad_id && c.satisfied === false);
+      const seconds = check?.detail.match(/first appears at 00:(\d\d\.\d\d)/)?.[1];
+      if (check?.detail.includes("Text-only")) return `It is a text ad, so it cannot show ${story().shot}.`;
+      if (seconds)
+        return `It watched the video: ${story().shot} first appears at ${Number(seconds)} seconds. The client wants it in the first second.`;
+      return named(check?.detail ?? r.detail);
+    }
+    return named(r.detail || words(r.reason));
+  }
+
+  function guessReview(alloc) {
+    if (!guess) return "";
+    const got = alloc.lines.filter((l) => l.ad_id === guess).reduce((n, l) => n + l.amount_cents, 0);
+    const no = alloc.rejected.filter((r) => r.ad_id === guess && r.reason !== "no_remaining_room");
+    const name = adName(guess);
+    let tone = "good",
+      text = `Good pick. The agent gives ${name} ${usd(got)}.`;
+    if (got && no.length) {
+      tone = "half";
+      text = `Half right. ${name} gets ${usd(got)}, but it is refused in ${no.map((r) => city(r.scope_id)).join(" and ")}.`;
+    } else if (!got && no.length) {
+      tone = "bad";
+      text = `The agent refused your pick, ${name}. ${why(no[0])}`;
+    } else if (!got) {
+      tone = "half";
+      text = `${name} passed the rules, but better ads used up the money.`;
+    }
+    return `<p class="guess ${tone}">${esc(text)}</p>`;
+  }
+
+  function verdict() {
+    const alloc = steps.allocate?.data.result;
+    if (!alloc) {
+      $("verdict").innerHTML = "";
+      return;
+    }
+    const funded = alloc.lines.reduce((n, l) => n + l.amount_cents, 0);
+    const held = alloc.unallocated_cents;
+    const pending = alloc.rejected.some((r) => r.reason.includes("pending"));
+    const headline = !funded
+      ? "Fund nothing yet."
+      : held
+        ? `Spend ${usd(funded)}. Keep ${usd(held)}.`
+        : `Spend the full ${usd(funded)}.`;
+    const reason = !held
+      ? ""
+      : pending
+        ? "Some results are not final, so the agent will not bet that money on them."
+        : "Every ad that passes the rules has reached its spending limit, so the rest stays unspent.";
+    const lines = alloc.lines
+      .map((l, i) => {
+        const m = metric(l.ad_id, l.scope_id);
+        const facts = m
+          ? `${unitPrice(m.spend_cents / 100 / m.outcome_count)} per ${story().unit} · ${pct(m.secondary_numerator, m.secondary_denominator)} ${story().bad} · passes every rule`
+          : "";
+        return `<li style="--c:${COLORS[i % COLORS.length]}"><button data-ad="${esc(l.ad_id)}" title="Review this video frame by frame">${thumb(l.ad_id)}
+          <span><b>${esc(adName(l.ad_id))} <i>in ${esc(city(l.scope_id))}</i></b><small>${esc(facts)}</small></span>
+          <strong>${usd(l.amount_cents)}</strong></button></li>`;
+      })
+      .join("");
+    const refused = alloc.rejected
+      .filter((r) => r.reason !== "no_remaining_room")
+      .map(
+        (r) => `<li>${thumb(r.ad_id)}<div><b>${esc(adName(r.ad_id))} <i>in ${esc(city(r.scope_id))}</i></b><p>${esc(why(r))}</p></div></li>`,
+      )
+      .join("");
+    const test = steps.comparisons?.data.items.find((c) => c.status === "proposed");
+    const next = test
+      ? `<div class="next"><h3>What to test next</h3><p>Change only the ${esc(test.varied.join(", "))} on <b>${esc(adName(test.extra.base_ad_id))}</b> and compare.${
+          test.estimated_cost_cents != null
+            ? ` It costs ${usd(test.estimated_cost_cents)}, which ${test.fits_budget ? "fits inside the money kept back" : "is more than the money left"}.`
+            : ""
+        }</p></div>`
+      : "";
+    const u = result?.usage;
+    const footer = u
+      ? `<p class="footer">Done in ${result.seconds}s. ${
+          u.calls
+            ? `${plural(u.calls, "call")} to Amazon Nova${u.ledger?.spent_usd != null ? `, $${u.ledger.spent_usd.toFixed(4)}` : ""}.`
+            : live
+              ? "Nova had answered this exact request before, so it cost nothing."
+              : "The AI model was off, so the client's message was not read and no video rule was checked."
+        } <button id="saveTrace">Download the full evidence</button></p>`
+      : "";
+    $("verdict").innerHTML = `${guessReview(alloc)}
+      <h2>${headline}</h2>${reason ? `<p class="reason">${reason}</p>` : ""}
+      <div class="split">${alloc.lines
+        .map((l, i) => `<span style="flex:${l.amount_cents};background:${COLORS[i % COLORS.length]}"></span>`)
+        .join("")}<span class="rest" style="flex:${held}"></span></div>
+      <div class="answer">
+        <div><h3>Where the money goes</h3><ul class="funded">${lines || "<li>Nothing passes every rule.</li>"}</ul></div>
+        <div><h3>What it refused</h3><ul class="refused">${refused || "<li>Nothing was refused.</li>"}</ul></div>
+      </div>${next}${footer}`;
+    for (const button of $("verdict").querySelectorAll("[data-ad]"))
+      button.onclick = () => {
+        const ad = ctx.ads[button.dataset.ad];
+        if (ad.media) inspect({ name: adName(button.dataset.ad), url: mediaUrl(ad.media), format: "MP4" });
+        else openModal(adName(button.dataset.ad), `<p>${esc(ad.copy)}</p><p><b>${esc(ad.cta)}</b></p>`);
+      };
+    if ($("saveTrace")) $("saveTrace").onclick = download;
+  }
+
+  // -------------------------------------------------------------- the proof
   const ruleItem = (r) =>
-    `<li><span class="tag ${r.model ? "nova" : ""}">${r.model ? "Nova" : "Template"}</span><b>${esc(words(r.kind))}</b><q>${esc(r.quotes[0]?.text)}</q></li>`;
+    `<li><span class="tag ${r.model ? "nova" : ""}">${r.model ? "AI read this" : "Template"}</span><b>${esc(words(r.kind))}</b><q>${esc(r.quotes[0]?.text)}</q></li>`;
   const detail = {
     gather(s) {
       const x = s.selected;
       const reports = x.outcome_reports.length + x.secondary_reports.length;
       return [
-        `${plural(x.deliveries.length, "delivery", "deliveries")}, ${plural(x.ads.length, "creative")}, ${plural(reports, "result report")}`,
-        s.excluded.length
-          ? `<ul>${s.excluded
-              .map(
-                (e) =>
-                  `<li class="bad"><code>${esc(e.source_id)}</code> ignored: ${esc(words(e.reason))} ${esc(e.detail || "")}</li>`,
-              )
-              .join("")}</ul>`
-          : "",
+        `${plural(x.deliveries.length, "ad run")} and ${plural(reports, "result report")}${s.excluded.length ? `. ${plural(s.excluded.length, "report")} ignored for arriving too late` : ""}.`,
+        `<ul>${s.excluded
+          .map((e) => `<li class="bad"><code>${esc(e.source_id)}</code> ignored: ${esc(words(e.reason))} (${esc(e.detail || "")})</li>`)
+          .join("")}</ul>`,
       ];
     },
     extract(s) {
       const rules = s.texts
-        .flatMap((t) =>
-          t.rules.map((rule) => ({ ...rule, model: !["local", "offline"].includes(t.route) })),
-        )
-        .filter((rule) => rule.kind !== "other"); // background sentences, not rules
-      const fromModel = rules.filter((r) => r.model).length;
-      const offline = s.texts.some((t) => t.status === "offline");
+        .flatMap((t) => t.rules.map((rule) => ({ ...rule, model: !["local", "offline"].includes(t.route) })))
+        .filter((rule) => rule.kind !== "other");
       // What Python refused to accept from the model.
       const caught = s.texts.flatMap((t) => [
         ...(t.notes || [])
@@ -149,55 +303,38 @@ export function campaignAgent({ openModal, inspect, draw }) {
           .map((r) => r.detail.replace(/^terms\[\d+\] \([^)]*\): /, "")),
       ]);
       return [
-        offline
-          ? "Model off: the request was not interpreted"
-          : `${plural(rules.length, "rule")} found, ${fromModel} read by Nova${caught.length ? `, <b class="caught">${plural(caught.length, "model claim")} rejected</b>` : ""}`,
-        `<ul>${caught
-          .map((c) => `<li class="bad"><span class="tag">Rejected</span>${esc(c)}</li>`)
-          .join("")}${rules.filter((r) => r.model).map(ruleItem).join("")}</ul>${
-          rules.length > fromModel
-            ? `<details class="more"><summary>${rules.length - fromModel} more read by local templates</summary><ul>${rules
-                .filter((r) => !r.model)
-                .map(ruleItem)
-                .join("")}</ul></details>`
-            : ""
-        }`,
+        s.texts.some((t) => t.status === "offline")
+          ? "The AI model was off, so the client's message was not read."
+          : `${plural(rules.length, "rule")}, each tied to the sentence it came from${caught.length ? `. <b class="caught">${plural(caught.length, "AI claim")} rejected</b> for not matching the source` : ""}.`,
+        `<ul>${caught.map((c) => `<li class="bad"><span class="tag">Rejected</span>${esc(c)}</li>`).join("")}${rules.map(ruleItem).join("")}</ul>`,
       ];
     },
     metrics(s) {
-      const name = words(request().secondary_metric);
       return [
-        `${plural(s.deliveries.length, "delivery", "deliveries")} scored on cost per outcome and ${name}`,
-        `<table><tr><th>Creative</th><th>Placement</th><th>Per outcome</th><th>${esc(name)}</th></tr>${s.deliveries
+        "Cost per order and the client's limit, from the reports only.",
+        `<table><tr><th>Ad</th><th>City</th><th>Cost per ${esc(story().unit)}</th><th>${esc(words(request().secondary_metric))}</th></tr>${s.deliveries
           .map((m) => {
-            const cost = m.outcome_count ? usd(m.spend_cents / m.outcome_count) : m.outcome_status;
-            const rate =
-              m.secondary_status === "confirmed"
-                ? ((100 * m.secondary_numerator) / m.secondary_denominator).toFixed(1) + "%"
-                : m.secondary_status;
-            const over =
-              m.secondary_status === "confirmed" &&
-              (100 * m.secondary_numerator) / m.secondary_denominator > Number($("aLimit").value);
-            return `<tr><td>${esc(adName(m.ad_id))}</td><td>${esc(place(m.scope_id))}</td><td>${esc(cost)}</td><td class="${over ? "bad" : ""}">${esc(rate)}</td></tr>`;
+            const cost = m.outcome_count ? unitPrice(m.spend_cents / 100 / m.outcome_count) : m.outcome_status;
+            const known = m.secondary_status === "confirmed";
+            const rate = known ? pct(m.secondary_numerator, m.secondary_denominator) : m.secondary_status;
+            const over = known && (100 * m.secondary_numerator) / m.secondary_denominator > limit();
+            return `<tr><td>${esc(adName(m.ad_id))}</td><td>${esc(city(m.scope_id))}</td><td>${esc(cost)}</td><td class="${over ? "bad" : ""}">${esc(rate)}</td></tr>`;
           })
           .join("")}</table>`,
       ];
     },
     requirements(s) {
-      if (!s.checks.length)
-        return [`${plural(s.observations.length, "scene")} mapped; no creative rule to verify`, ""];
+      if (!s.checks.length) return ["This client set no rule about what the video must show.", ""];
       const seen = new Map(s.observations.map((o) => [o.obs_id, o]));
-      // One card per creative and verdict, however many placements share it.
+      // One card per ad and verdict, however many cities share it.
       const cards = [...new Map(s.checks.map((c) => [c.ad_id + c.satisfied, c])).values()];
-      const failed = cards.filter((c) => c.satisfied === false).length;
       return [
-        `${plural(cards.length, "video")} checked on real frames, ${failed} failed`,
+        `${plural(cards.length, "ad")} checked against the client's video rule, using real frames.`,
         `<div class="checks">${cards
           .map((c) => {
             const o = c.observation_ids.map((id) => seen.get(id)).find((o) => o?.asset_path);
-            const at = (o?.start_ms ?? 0) / 1000 + 0.4;
             const verdict = c.satisfied === true ? "pass" : c.satisfied === false ? "fail" : "unsure";
-            return `<figure class="${verdict}">${thumb(c.ad_id, at)}<figcaption><b>${esc(adName(c.ad_id))}</b><span class="badge">${verdict}</span><p>${esc(named(c.detail))}</p></figcaption></figure>`;
+            return `<figure class="${verdict}">${thumb(c.ad_id, (o?.start_ms ?? 0) / 1000 + 0.4)}<figcaption><b>${esc(adName(c.ad_id))}</b><span class="badge">${verdict}</span><p>${esc(named(c.detail))}</p></figcaption></figure>`;
           })
           .join("")}</div>`,
       ];
@@ -205,132 +342,58 @@ export function campaignAgent({ openModal, inspect, draw }) {
     candidates(s) {
       const ok = s.candidates.filter((c) => c.fundable).length;
       return [
-        `${ok} of ${s.candidates.length} placements can be funded`,
+        `${ok} of ${s.candidates.length} ad and city pairs can be funded.`,
         `<ul>${s.candidates
-          .map(
-            (c) =>
-              `<li class="${c.fundable ? "good" : "bad"}"><b>${esc(adName(c.ad_id))}</b> in ${esc(place(c.scope_id))}: ${c.fundable ? "eligible" : esc(c.blockers.map(reason).join(", "))}</li>`,
-          )
+          .map((c) => `<li class="${c.fundable ? "good" : "bad"}"><b>${esc(adName(c.ad_id))}</b> in ${esc(city(c.scope_id))}: ${c.fundable ? "eligible" : esc(c.blockers.map(words).join(", "))}</li>`)
           .join("")}</ul>`,
       ];
     },
     allocate(s) {
-      const a = s.result;
-      const spent = a.lines.reduce((n, l) => n + l.amount_cents, 0);
       return [
-        `${usd(spent)} allocated, ${usd(a.unallocated_cents)} held back`,
-        `<ul>${a.notes.map((n) => `<li>${esc(n.replace(/ad_\d+\/scope_\d+/, (k) => { const [ad, scope] = k.split("/"); return adName(ad) + " in " + place(scope); }))}</li>`).join("")}</ul>`,
+        "Cheapest passing ad first, up to each limit, in exact cents.",
+        `<ul>${s.result.notes
+          .map((n) => `<li>${esc(named(n.replace(/(ad_\d+)\/(scope_\d+)/, "$1 in $2")))}</li>`)
+          .join("")}</ul>`,
       ];
     },
     comparisons(s) {
+      if (!s.items.length) return ["This client did not ask for a test, and none has run yet.", ""];
       return [
-        `${plural(s.items.filter((c) => c.status === "analyzed").length, "past test")} analyzed, ${plural(s.items.filter((c) => c.status === "proposed").length, "new test")} proposed`,
+        `${plural(s.items.filter((c) => c.status === "analyzed").length, "past A/B test")} read, ${plural(s.items.filter((c) => c.status === "proposed").length, "new test")} designed.`,
         s.items
-          .map((c) => {
-            const price =
-              c.estimated_cost_cents == null
-                ? ""
-                : `<p class="price">${usd(c.estimated_cost_cents)} · ${c.fits_budget ? "fits the money held back" : "does not fit the money left"}</p>`;
-            return `<div class="test"><span class="tag">${esc(c.status)}</span><b>${esc(c.varied.join(", "))}</b><p>${esc(named(c.finding || c.decision_rule))}</p>${price}</div>`;
-          })
+          .map((c) => `<div class="test"><span class="tag">${esc(c.status)}</span><b>${esc(c.varied.join(", "))}</b><p>${esc(named(c.finding || c.decision_rule))}</p></div>`)
           .join(""),
       ];
     },
     write(s) {
       return [
-        s.accepted ? "Every number in the text traces to a source" : "Draft incomplete: " + s.problems.join("; "),
-        "",
+        s.accepted
+          ? "Every number in the explanation traces to a source."
+          : esc("Draft incomplete: " + s.problems.join("; ")),
+        result?.row.rationale ? `<p class="rationale">${esc(named(result.row.rationale))}</p>` : "",
       ];
     },
   };
 
-  function feed() {
-    const running = controller && !controller.signal.aborted;
-    const next = STEPS.findIndex(([key]) => !steps[key]);
-    if (!running && !Object.keys(steps).length) {
-      const ads = creatives();
-      $("feed").innerHTML = `<li class="empty"><div class="reel">${ads
-        .map(
-          (id) =>
-            `<figure><video src="${esc(mediaUrl(ctx.ads[id].media))}" muted loop autoplay playsinline></video><figcaption>${esc(adName(id))}</figcaption></figure>`,
-        )
-        .join("")}</div>
-        <h2>${ads.length ? plural(ads.length, "video creative") + ". One budget." : "Ready for a brief"}</h2>
-        <p>Run the agent and it will pull the reports published by the cutoff, read the client's rules, watch each creative and split the money.</p></li>`;
-      return;
-    }
+  function proof() {
     const open = new Set([...$("feed").querySelectorAll("details[open]")].map((d) => d.dataset.key));
-    $("feed").innerHTML = STEPS.map(([key, doing, done], i) => {
-      const s = steps[key];
-      if (!s)
-        return `<li class="${running && i === next ? "running" : "waiting"}"><span class="dot"></span><div><h3>${doing}</h3>${
-          running && i === next && key === "requirements"
-            ? `<div class="scanning">${creatives()
-                .map((id) => `<span>${thumb(id, 0.4)}</span>`)
-                .join("")}</div>`
-            : ""
-        }</div></li>`;
-      const [summary, body] = detail[key](s.data);
-      const show = open.has(key) || ["requirements", "allocate"].includes(key);
-      return `<li class="done"><span class="dot"></span><div><h3>${done}<time>${s.at < 0.1 ? "&lt;0.1" : s.at.toFixed(1)}s</time></h3><p>${summary.startsWith("Draft") ? esc(summary) : summary}</p>${body ? `<details data-key="${key}" ${show ? "open" : ""}><summary>Evidence</summary>${body}</details>` : ""}</div></li>`;
-    }).join("");
-  }
-
-  // ------------------------------------------------------------- the plan
-  function verdict() {
-    const alloc = steps.allocate?.data.result;
-    if (!alloc) {
-      $("verdict").innerHTML = `<h2>The plan</h2><p class="subtle">Run the agent to see where the money goes, and what it refuses to fund.</p>`;
-      return;
-    }
-    const budget = alloc.unallocated_cents + alloc.lines.reduce((n, l) => n + l.amount_cents, 0);
-    const bar = alloc.lines
-      .map((l, i) => `<span style="flex:${l.amount_cents};background:${COLORS[i % COLORS.length]}"></span>`)
-      .join("");
-    const lines = alloc.lines
-      .map(
-        (l, i) => `<li><button data-ad="${esc(l.ad_id)}" title="Inspect in Studio">${thumb(l.ad_id)}
-          <span><b>${esc(adName(l.ad_id))}</b><small><i style="background:${COLORS[i % COLORS.length]}"></i>${esc(place(l.scope_id))}</small></span>
-          <strong>${usd(l.amount_cents)}</strong></button></li>`,
-      )
-      .join("");
-    const refused = alloc.rejected
-      .filter((r) => r.reason !== "no_remaining_room")
-      .map((r) => {
-        // For a creative failure, say what the frames showed.
-        const check = steps.requirements?.data.checks.find(
-          (c) => c.ad_id === r.ad_id && c.satisfied === false,
-        );
-        const why = r.reason.startsWith("creative") && check ? named(check.detail) : r.detail || reason(r.reason);
-        return `<li>${thumb(r.ad_id)}<div><b>${esc(adName(r.ad_id))}</b> in ${esc(place(r.scope_id))}<small>${esc(why)}</small></div></li>`;
+    $("feed").innerHTML = STEPS.filter(([key]) => steps[key])
+      .map(([key, , done]) => {
+        const s = steps[key];
+        const [summary, body] = detail[key](s.data);
+        const show = open.has(key) || key === "requirements";
+        return `<li><h3>${done}</h3><p>${summary}</p>${body ? `<details data-key="${key}" ${show ? "open" : ""}><summary>Details</summary>${body}</details>` : ""}</li>`;
       })
       .join("");
-    const rationale = result && named(result.row.rationale);
-    const u = result?.usage;
-    const cost = u?.ledger?.spent_usd;
-    $("verdict").innerHTML = `<h2>The plan</h2>
-      <div class="figures"><div><small>Funded</small><b>${usd(budget - alloc.unallocated_cents)}</b></div>
-      <div><small>Held back</small><b class="held">${usd(alloc.unallocated_cents)}</b></div></div>
-      <div class="split">${bar}<span class="rest" style="flex:${alloc.unallocated_cents}"></span></div>
-      <ul class="funded">${lines}</ul>
-      ${refused ? `<h3>Refused</h3><ul class="refused">${refused}</ul>` : ""}
-      ${rationale ? `<h3>Why</h3><p class="why">${esc(rationale)}</p>` : ""}
-      ${result?.flags.length ? `<h3>Needs a human</h3><ul class="refused">${result.flags.map((f) => `<li><small>${esc(words(f))}</small></li>`).join("")}</ul>` : ""}
-      ${u ? `<p class="usage">${result.seconds}s · ${
-        u.calls
-          ? `${plural(u.calls, "new Nova call")}${u.cached ? ", " + u.cached + " reused" : ""} · ${(u.input_tokens + u.output_tokens).toLocaleString("en-US")} tokens${cost != null ? " · $" + cost.toFixed(4) : ""}`
-          : live
-            ? "Nova's answers reused from an identical earlier run · $0"
-            : "model off"
-      }</p>
-      <button class="outline" id="saveTrace">Download evidence trace</button>` : ""}`;
-    for (const button of $("verdict").querySelectorAll("[data-ad]"))
-      button.onclick = () => {
-        const ad = ctx.ads[button.dataset.ad];
-        if (ad.media) inspect({ name: adName(button.dataset.ad), url: mediaUrl(ad.media), format: "MP4" });
-        else openModal(adName(button.dataset.ad), `<p>${esc(ad.copy)}</p><p><b>${esc(ad.cta)}</b></p>`);
-      };
-    if ($("saveTrace")) $("saveTrace").onclick = download;
+  }
+
+  function pipeline() {
+    const running = !!controller;
+    const next = STEPS.findIndex(([key]) => !steps[key]);
+    $("pipeline").innerHTML = STEPS.map(([key, doing, done], i) => {
+      const state = steps[key] ? "done" : running && i === next ? "running" : "waiting";
+      return `<li class="${state}"><span>${state === "done" ? "✓" : i + 1}</span>${steps[key] ? done : doing}</li>`;
+    }).join("");
   }
 
   function download() {
@@ -339,13 +402,13 @@ export function campaignAgent({ openModal, inspect, draw }) {
     });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "adpilot-" + picked.case_id + "-trace.json";
+    link.download = "adpilot-" + picked.case_id + "-evidence.json";
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 2000);
   }
 
   // ------------------------------------------------------------------ run
-  function receive(event) {
+  function apply(event) {
     if (event.type === "case") {
       ctx = event.context;
       live = event.live;
@@ -354,21 +417,31 @@ export function campaignAgent({ openModal, inspect, draw }) {
       steps[event.step.step] = { at: event.at, data: event.step };
     if (event.type === "done") result = event;
     if (event.type === "error") openModal("The agent stopped", `<p>${esc(event.message)}</p>`);
-    feed();
+    pipeline();
     if (event.step?.step === "extract") inputs();
-    if (event.type === "done" || event.step?.step === "allocate") verdict();
+    if (steps.gather) proof();
   }
 
   async function run(mode) {
-    controller?.abort();
+    reset();
     controller = new AbortController();
     const { signal } = controller;
-    steps = {};
-    result = null;
-    inputs();
     $("runAgent").disabled = $("runOffline").disabled = true;
-    feed();
-    verdict();
+    $("verdict").innerHTML = "";
+    $("feed").innerHTML = "";
+    $("run").hidden = false;
+    inputs();
+    pipeline();
+    $("run").scrollIntoView({ behavior: "smooth", block: "start" });
+    // Results can arrive all at once; show them one at a time so each step can be read.
+    let shown = Promise.resolve();
+    const receive = (event) => {
+      shown = shown.then(async () => {
+        if (signal.aborted) return;
+        apply(event);
+        if (event.type === "step") await sleep(420);
+      });
+    };
     try {
       const response = await fetch("./api/run", {
         method: "POST",
@@ -378,7 +451,7 @@ export function campaignAgent({ openModal, inspect, draw }) {
           case_id: picked.case_id,
           mode,
           budget: Number($("aBudget").value),
-          limit: Number($("aLimit").value),
+          limit: limit(),
           as_of: "2026-12-" + $("aCutoff").value,
         }),
       });
@@ -393,6 +466,7 @@ export function campaignAgent({ openModal, inspect, draw }) {
         buffer = lines.pop();
         for (const line of lines) if (line) receive(JSON.parse(line));
       }
+      await shown;
     } catch (error) {
       if (!signal.aborted) openModal("The agent stopped", `<p>${esc(error.message)}</p>`);
     } finally {
@@ -400,8 +474,9 @@ export function campaignAgent({ openModal, inspect, draw }) {
         controller = null;
         $("runOffline").disabled = false;
         $("runAgent").disabled = !status?.llm.ready;
-        feed();
+        pipeline();
         verdict();
+        $("verdict").scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
     }
   }
@@ -413,12 +488,11 @@ export function campaignAgent({ openModal, inspect, draw }) {
     } catch {
       $("llm").className = "llm off";
       $("llm").textContent = "Agent offline. Start it with: python agent/server.py";
-      $("runAgent").disabled = $("runOffline").disabled = true;
       return;
     }
     const llm = status.llm;
     $("llm").className = "llm " + (llm.ready ? "on" : "off");
-    $("llm").textContent = llm.ready ? llm.model + " on Amazon Bedrock" : "Model sign-in needed. " + llm.hint;
+    $("llm").textContent = llm.ready ? "Live · " + llm.model + " on AWS" : "Model sign-in needed. " + llm.hint;
     $("runAgent").disabled = !llm.ready;
     $("runOffline").disabled = false;
     if (!picked) {
@@ -427,22 +501,23 @@ export function campaignAgent({ openModal, inspect, draw }) {
           const b = document.createElement("button");
           b.setAttribute("role", "radio");
           b.dataset.id = c.case_id;
-          const first = Object.values(c.ads).find((a) => a.media);
-          b.innerHTML = `<img alt="" src="./${esc(c.brand.toLowerCase())}.jpg"><span><b>${esc(c.brand)}</b><small>${esc(c.title.split("·")[1] || "")}</small></span>`;
-          b.title = first?.copy || c.brand;
+          b.innerHTML = `<img alt="" src="./${esc(c.brand.toLowerCase())}.jpg"><span><b>${esc(c.brand)}</b> ${esc(c.story.tab)}</span>`;
           b.onclick = () => choose(c);
           return b;
         }),
       );
       choose(cases[0]);
+      draw();
     }
   }
 
-  for (const id of ["aBudget", "aLimit", "aCutoff"]) $(id).oninput = inputs;
+  for (const id of ["aBudget", "aLimit", "aCutoff"])
+    $(id).oninput = () => {
+      if (steps.gather) reset(); // the shown answer no longer matches the controls
+      inputs();
+    };
   $("runAgent").onclick = () => run("live");
   $("runOffline").onclick = () => run("offline");
   $("llm").onclick = connect;
-  feed();
-  verdict();
   return connect;
 }

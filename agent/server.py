@@ -27,6 +27,7 @@ sys.path.insert(0, str(AGENT_DIR))
 import config  # noqa: E402
 import main as agent  # noqa: E402
 import media  # noqa: E402
+import metrics  # noqa: E402
 from models import to_jsonable  # noqa: E402
 from repository import Repository  # noqa: E402
 
@@ -65,7 +66,7 @@ def llm_status() -> dict:
 
 def ensure_dataset() -> None:
     """The demo data is generated, not committed."""
-    if not (config.DATASET_DIR / "marketing_requests.csv").exists():
+    if not (config.DATASET_DIR / "stories.json").exists():
         sys.path.insert(0, str(ROOT / "scripts"))
         import demo_data
 
@@ -118,10 +119,17 @@ def case_context(repo: Repository, request) -> dict:
               for s in ev.scopes}
     ads = {a.ad_id: {"copy": a.ad_copy, "cta": a.cta, "media": a.media_path or None, "brand": a.brand}
            for a in ev.ads.values()}
+    measured = metrics.delivery_metrics(ev, None)
     deliveries = {d.delivery_id: {"ad": d.ad_id, "scope": d.scope_id, "spend": d.spend_cents / 100,
-                                  "clicks": d.clicks, "date": d.delivery_date} for d in ev.deliveries}
+                                  "clicks": d.clicks, "date": d.delivery_date,
+                                  "orders": measured[d.delivery_id].outcome_count,
+                                  "bad": measured[d.delivery_id].secondary_numerator,
+                                  "of": measured[d.delivery_id].secondary_denominator}
+                  for d in ev.deliveries}
+    stories = json.loads((config.DATASET_DIR / "stories.json").read_text(encoding="utf-8"))
     return {"brand": brief.brand, "title": brief.text.splitlines()[0].lstrip("# "), "brief": brief.text,
-            "request": dict(request.raw), "scopes": scopes, "ads": ads, "deliveries": deliveries}
+            "request": dict(request.raw), "scopes": scopes, "ads": ads, "deliveries": deliveries,
+            "story": stories[request.case_id]}
 
 
 def money_text(value: float) -> str:
