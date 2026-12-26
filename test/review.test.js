@@ -20,3 +20,11 @@ test('static dark clips have a weak opening and no invented cuts',()=>{
   assert.equal(r.shots.length,1)
   assert.equal(r.insights[0].good,false)
 })
+test('a short change between similar subjects can be a cut',()=>{
+  const frames=[0,.04,.16,.04,.03,.15,.15,.14].map((change,i)=>({t:i/2,change,light:90,contrast:50,vector:[1,1]}))
+  assert.deepEqual(review(frames,4).shots.map(s=>s.t),[0,1])
+})
+test('suggest a longer hold when only the ending needs work',()=>{
+  const frames=[0,.06,.06,.32,.01].map((change,t)=>({t,change,light:90,contrast:50}))
+  assert.equal(review(frames,4.25).experiment.extend,true)
+})

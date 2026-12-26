@@ -36,7 +36,10 @@ export function review(frames, duration) {
   for (let i=1; i<frames.length; i++) {
     const f = frames[i]
     const distance = usingVision ? cosineDistance(frames[i-1].vector, f.vector) : 0
-    if ((f.change > .21 || (distance > .33 && f.change > .075)) &&
+    // A short motion spike can reveal a cut between two shots of the same subject.
+    const spike = f.change>.1 && f.change>1.2*frames[i-1].change &&
+      frames[i+1]?.change < .6*f.change && frames[i-1].t>0
+    if ((spike || f.change > .21 || (distance > .33 && f.change > .075)) &&
         f.t - cuts.at(-1).t >= .65 && duration-f.t >= .25) cuts.push(f)
   }
   const shots = cuts.map((f,i) => ({...f, length:(cuts[i+1]?.t ?? duration)-f.t}))
@@ -55,21 +58,22 @@ export function review(frames, duration) {
     {t:0, good:!dark && !slow,
       title:dark ? 'Brighten the opening' : slow ? 'Start with movement' : 'Strong opening hook',
       text:dark ? 'The first frames are dark. Try opening on a well-lit view of the product.' : slow ? 'There’s little change at the start. Test a tighter cut that gets to the action sooner.' :
-        'The frame changes quickly in the opening seconds. Keep that movement ahead of any title card.'},
+        'Movement starts in the first '+Number(limit.toFixed(1))+' seconds. Keep that motion ahead of any title card.'},
     {t:gap ? longest.t : shots[1]?.t ?? frames[Math.floor(frames.length/2)].t, good:!gap && contrast >= 36,
       title:gap ? 'Break up the long take' : contrast < 36 ? 'Increase visual contrast' : 'Clear visual rhythm',
       text:gap ? 'One shot holds for '+longest.length.toFixed(1)+'s. Try cutting to a detail halfway through it.' :
         contrast < 36 ? 'The tonal range is narrow. Try a stronger light or a contrasting backdrop.' :
-        shots.length>1 ? 'The first scene change gives the eye a reset. Use that cut to introduce a product detail.' :
+        shots.length>1 ? 'The opening shot lasts '+Number(shots[0].length.toFixed(2))+'s. Use the first cut to bring a product detail into focus.' :
         'The frame has clear light and dark separation. Keep the subject against this background.'},
     {t:last.t || Math.max(0,duration-1.5),good:!busy && still,
       title:busy || !still ? 'Give the ending room' : 'A steady finish',
-      text:busy || !still ? 'Try a two-second hold on the final frame so viewers have time to read the call to action.' :
+      text:busy ? 'The last shot lasts just '+Number(last.length.toFixed(2))+'s. Test a two-second hold so viewers can read the call to action.' :
+        !still ? 'There’s movement right up to the end. Test a steady closing frame for the call to action.' :
         'The final frames stay relatively still. This is a good place for a short call to action.'}
   ]
   const focus = insights.find(x=>!x.good) || insights[0]
   return {score, insights, shots:shots.map(({t,length})=>({t,length})), usingVision,
     metrics:{Opening:openingScore, Contrast:clarity, Pacing:pacing},
-    experiment:{t:focus.t, title:focus.title, edit:focus.good ? 'Try a close-up in the first second. Keep the rest of the sequence intact.' : focus.text,
+    experiment:{t:focus.t, title:focus.title, extend:focus===insights[2] && busy, edit:focus.good ? 'Try a close-up in the first second. Keep the rest of the sequence intact.' : focus.text,
       metric:focus===insights[0]?'Three-second view rate':'Video completion rate'}}
 }

@@ -125,7 +125,8 @@ function show(data){
   const test=data.experiment
   $('experiment').innerHTML='<h3>Test a single change</h3><p><b>A</b>Keep the current edit as your control.</p><p><b>B</b>'+test.edit+
     '</p><p>Split traffic evenly. Keep placement, audience and budget fixed. Compare <strong>'+test.metric.toLowerCase()+
-    '</strong> and check that cost per order doesn’t rise.</p><button class="outline" data-t="'+test.t+'"><i data-lucide="play" class="fill"></i>Inspect at '+clock(test.t,true)+'</button>'
+    '</strong> and check that cost per order doesn’t rise.</p>'+(test.extend?'<button class="primary" id="compare"><i data-lucide="panels-top-left"></i>Compare endings</button>':'<button class="outline" data-t="'+test.t+'"><i data-lucide="play" class="fill"></i>Inspect at '+clock(test.t,true)+'</button>')
+  if (test.extend) $('compare').onclick=()=>compareEndings(test.t)
   document.querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>{
     jump(+el.dataset.t)
     if(innerWidth<=900)$('player').scrollIntoView({block:'center',behavior:'smooth'})
@@ -139,6 +140,43 @@ function openModal(title,body) {
   $('body').innerHTML=body
   video.pause()
   $('modal').showModal()
+}
+let previewFrame
+function compareEndings(start){
+  const hold=duration()-start
+  $('modal').classList.add('wide')
+  openModal('Compare endings',
+    '<div class="comparison"><div><strong>A · Original · '+Number(hold.toFixed(2))+'s</strong><video muted playsinline></video></div>'+
+    '<div><strong>B · Extended · 2s</strong><video muted playsinline></video></div></div>'+
+    '<p>Both cuts start together. B freezes the last frame to give the closing shot two full seconds.</p>'+
+    '<button class="primary" id="again">Replay comparison</button>')
+  const clips=Array.from($('body').querySelectorAll('video'))
+  function replay(){
+    cancelAnimationFrame(previewFrame)
+    for(const v of clips){
+      v.style.opacity=1
+      v.currentTime=Math.max(0,start-1)
+      v.play().catch(()=>{})
+    }
+    let finish
+    function tick(now){
+      if(clips[0].ended){
+        finish??=now
+        clips[0].style.opacity=0
+        if(now-finish>=(2-hold)*1000){clips[1].style.opacity=0;return}
+      }
+      previewFrame=requestAnimationFrame(tick)
+    }
+    previewFrame=requestAnimationFrame(tick)
+  }
+  for(const v of clips){v.src=current.url;v.muted=true}
+  $('again').onclick=replay
+  replay()
+}
+$('modal').onclose=()=>{
+  cancelAnimationFrame(previewFrame)
+  $('modal').classList.remove('wide')
+  $('body').replaceChildren()
 }
 $('close').onclick=()=>$('modal').close()
 $('modal').onclick=e=>{if(e.target===$('modal'))$('modal').close()}

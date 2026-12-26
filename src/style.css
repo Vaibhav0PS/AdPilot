@@ -49,10 +49,8 @@ h1{font-size:clamp(25px,2.15vw,34px);font-weight:600;letter-spacing:-.047em;whit
 .transport{position:absolute;bottom:0;left:0;right:0;padding:58px 22px 11px;background:linear-gradient(transparent,#000b);pointer-events:none;color:white;transition:opacity .25s}
 .playing:not(:hover):not(:focus-within) .transport{opacity:0}
 .track{height:4px;background:#ffffff54;border-radius:5px;position:relative;pointer-events:auto}
-#elapsed{background:white;width:0;height:100%;border-radius:5px}
-#elapsed:after{content:'';width:10px;height:10px;border-radius:50%;background:white;position:absolute;top:-3px;left:inherit;display:block;margin-left:max(-2px,calc(var(--position,0%) - 5px))}
-#elapsed{position:relative}
-#elapsed:after{margin-left:0;right:-5px}
+#elapsed{background:white;width:0;height:100%;border-radius:5px;position:relative}
+#elapsed:after{content:'';width:10px;height:10px;border-radius:50%;background:white;position:absolute;top:-3px;right:-5px}
 #seek{position:absolute;inset:-8px 0 0;width:100%;height:20px;cursor:pointer;opacity:0;margin:0}
 .controls{margin-top:9px;gap:15px;pointer-events:auto}
 .controls button{height:32px;min-width:22px;font-size:13px}
@@ -124,6 +122,12 @@ progress{width:56%;height:5px;accent-color:var(--lime)}
 #cards span{color:var(--muted);font-size:12px}
 dialog{padding:24px;max-width:min(92%,460px);color:var(--text)}
 dialog::backdrop{background:#0009;backdrop-filter:blur(5px)}
+dialog.wide{width:1080px;max-width:94%}
+.comparison{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}
+.comparison strong{display:block;margin-bottom:10px;font-weight:540}
+.comparison div:last-child strong{color:var(--lime)}
+.comparison video{display:block;width:100%;border-radius:9px;aspect-ratio:16/9;background:black}
+@media(max-width:620px){.comparison{grid-template-columns:1fr}.comparison video{max-height:22vh}}
 form{display:flex;gap:12px;margin-top:20px}
 form input{width:100%;min-width:0;background:#0e0e0e;border:1px solid var(--line);border-radius:8px;padding:10px}
 #drop{position:fixed;inset:12px;border-radius:18px;border:2px dashed var(--lime);background:#161914ee;color:var(--lime);display:grid;place-items:center;pointer-events:none;font-size:26px;z-index:10}
