@@ -1,0 +1,9 @@
+# Only what the running app needs goes into the image.
+*
+!agent
+!scripts
+!dist
+!dataset
+!deploy/requirements.txt
+!deploy/seed-cache
+**/__pycache__

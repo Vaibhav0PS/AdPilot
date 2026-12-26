@@ -5,12 +5,14 @@ consistent set of versions. Nothing in this file is secret.
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 CODE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = CODE_DIR.parent
 DATASET_DIR = REPO_ROOT / "dataset"
-RUNS_DIR = REPO_ROOT / ".runs"
+# Lambda's code directory is read-only, so a hosted copy points this at /tmp.
+RUNS_DIR = Path(os.environ.get("ADPILOT_RUNS_DIR") or REPO_ROOT / ".runs")
 PROMPTS_DIR = CODE_DIR / "prompts"
 ENV_FILE = REPO_ROOT / ".env"
 
@@ -100,7 +102,8 @@ SCHEMA_VERSIONS = {
 # Routine text and all vision go to Nova 2 Lite (Converse, extended thinking
 # off). Ergo 1.0 is opt-in for difficult text. NVIDIA stays optional.
 # ---------------------------------------------------------------------------
-AWS_PROFILE = "dev-aws"
+# A named local sign-in, or the execution role's credentials inside Lambda.
+AWS_PROFILE = None if os.environ.get("AWS_LAMBDA_FUNCTION_NAME") else "dev-aws"
 AWS_REGION = "ap-south-1"
 BEDROCK_RUNTIME_URL = "https://bedrock-runtime.{region}.amazonaws.com"
 

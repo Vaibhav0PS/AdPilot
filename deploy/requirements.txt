@@ -1,0 +1,9 @@
+# Runtime only; versions match agent/requirements.txt.
+httpx==0.28.1
+python-dotenv==1.0.0
+jsonschema==4.25.1
+opencv-python-headless==4.12.0.88
+numpy==2.2.6
+pillow==11.3.0
+boto3==1.44.23
+botocore==1.44.23

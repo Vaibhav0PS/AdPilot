@@ -1,0 +1,133 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  AdPilot public demo. One Lambda container serves the web app and the campaign
+  agent through a streaming function URL; Amazon Nova 2 Lite on Bedrock reads
+  the request and watches the creatives; a DynamoDB counter limits daily calls.
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@3
+
+Parameters:
+  ImageUri:
+    Type: String
+    Description: ECR image (with digest) built from deploy/Dockerfile.
+  DailyModelCalls:
+    Type: Number
+    Default: 600
+    Description: Model calls the public URL may make per UTC day.
+
+Resources:
+  CallCounter:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: One row per day counting model calls, so a public URL cannot run up cost.
+        must: Stays disposable; it holds only counts.
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: day, AttributeType: S }
+      KeySchema:
+        - { AttributeName: day, KeyType: HASH }
+
+  Logs:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}"
+      RetentionInDays: 14
+
+  Role:
+    Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: The function calls one model and updates one counter.
+        must: Keep model access limited to the Nova 2 Lite global profile.
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: adpilot
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt Logs.Arn
+              - Effect: Allow
+                Action: dynamodb:UpdateItem
+                Resource: !GetAtt CallCounter.Arn
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource: !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.amazon.nova-2-lite-v1:0"
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource:
+                  - !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/amazon.nova-2-lite-v1:0"
+                  - !Sub "arn:${AWS::Partition}:bedrock:::foundation-model/amazon.nova-2-lite-v1:0"
+                Condition:
+                  StringEquals:
+                    bedrock:InferenceProfileArn: !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.amazon.nova-2-lite-v1:0"
+
+  App:
+    Type: AWS::Lambda::Function
+    DependsOn: Logs
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Serves static files and the agent from one container to keep the demo simple.
+        must: Reserved concurrency caps parallel work; a page load needs several at once.
+    Properties:
+      FunctionName: !Ref AWS::StackName
+      PackageType: Image
+      Code: { ImageUri: !Ref ImageUri }
+      Role: !GetAtt Role.Arn
+      Architectures: [x86_64]
+      MemorySize: 2048
+      Timeout: 120
+      ReservedConcurrentExecutions: 20
+      Environment:
+        Variables:
+          ADPILOT_LIMIT_TABLE: !Ref CallCounter
+          ADPILOT_DAILY_CALLS: !Ref DailyModelCalls
+
+  Url:
+    Type: AWS::Lambda::Url
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Judges open the demo without an AWS account, so the URL is public.
+        must: Keep the daily call limit and input validation while AuthType is NONE.
+    Properties:
+      TargetFunctionArn: !GetAtt App.Arn
+      AuthType: NONE
+      InvokeMode: RESPONSE_STREAM
+
+  PublicUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref App
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  PublicInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref App
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  Url:
+    Value: !GetAtt Url.FunctionUrl
+  FunctionName:
+    Value: !Ref App
+  CounterTable:
+    Value: !Ref CallCounter

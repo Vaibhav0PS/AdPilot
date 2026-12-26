@@ -20,13 +20,6 @@
           <button id="studio">
             <i data-lucide="panels-top-left"></i>Studio
           </button>
-          <button
-            id="campaign"
-            title="Campaign planner"
-            aria-label="Campaign planner"
-          >
-            <i data-lucide="chart-pie"></i>Campaign
-          </button>
           <button id="library">
             <i data-lucide="folder-closed"></i>Library
           </button>
@@ -49,8 +42,8 @@
     <main class="wrap">
       <section id="agent">
         <div class="heading">
-          <h1>Campaign agent</h1>
-          <div class="details">Reads the reports and rules, watches the creatives, then decides where each dollar goes. Demo brands and data are fictional.</div>
+          <h1>Where should the next dollar go?</h1>
+          <div class="details">The agent checks the evidence, watches every creative and holds back what it can't justify. Demo brands and data are fictional.</div>
           <button class="llm" id="llm" title="Check the model connection again">Connecting…</button>
         </div>
         <div class="agentGrid">
@@ -63,6 +56,7 @@
             <input type="range" id="aLimit" min="1" max="15" step="1" />
             <label for="aCutoff">Evidence through <output for="aCutoff" id="aAsOf"></output></label>
             <input type="range" id="aCutoff" min="14" max="22" step="1" />
+            <small class="hint">Reports published after this date are ignored.</small>
             <button class="primary" id="runAgent" disabled><i data-lucide="play"></i>Run agent</button>
             <button id="runOffline" disabled>Run without the model (rules only)</button>
           </div>
@@ -191,8 +185,8 @@
               </div>
               <div id="points"></div>
               <div id="experiment" hidden></div>
-              <button id="toBudget">
-                <i data-lucide="chart-pie"></i>Plan campaign budget<i
+              <button id="toAgent">
+                <i data-lucide="bot"></i>Ask the agent to budget this<i
                   data-lucide="arrow-up-right"
                 ></i>
               </button>
@@ -201,79 +195,6 @@
               </div>
             </div>
           </aside>
-        </div>
-      </section>
-      <section id="planner" hidden>
-        <div class="heading">
-          <h1>Campaign planner</h1>
-          <div class="details">
-            India / Prospecting · December 2026 · Simulated delivery reports
-          </div>
-          <button class="outline" id="savePlan">
-            <i data-lucide="download"></i>Export plan
-          </button>
-        </div>
-        <div class="budgetGrid">
-          <div class="brief">
-            <button id="backToEdit" title="Inspect in Studio">
-              <img alt="" id="cutPreview" />
-              <span><b id="cutName"></b><small id="cutNote"></small></span>
-              <i data-lucide="arrow-up-right"></i>
-            </button>
-            <div class="row">
-              <h2>Campaign brief</h2>
-              <button id="resetBrief">Reset</button>
-            </div>
-            <label for="budget"
-              >Remaining budget <output for="budget" id="funds"></output
-            ></label>
-            <input
-              type="range"
-              id="budget"
-              min="50000"
-              max="150000"
-              step="5000"
-              value="100000"
-            />
-            <label for="ceiling"
-              >Max. return rate <output for="ceiling" id="limit"></output
-            ></label>
-            <input
-              type="range"
-              id="ceiling"
-              min="3"
-              max="12"
-              step="1"
-              value="8"
-            />
-            <label for="cutoff"
-              >Evidence through <output for="cutoff" id="asOf"></output
-            ></label>
-            <input
-              type="range"
-              id="cutoff"
-              min="16"
-              max="22"
-              step="1"
-              value="18"
-            />
-            <p>
-              Prioritize low cost per order. Fund the edit test from the
-              remaining budget only if results arrive by 25 Dec.
-            </p>
-          </div>
-          <div class="ledger">
-            <div class="row">
-              <h2>Budget allocation</h2>
-              <button id="evidence">
-                View reports <i data-lucide="arrow-up-right"></i>
-              </button>
-            </div>
-            <div id="totals" aria-live="polite"></div>
-            <div id="allocationBar" aria-hidden="true"></div>
-            <div id="decisions"></div>
-            <div id="trial"></div>
-          </div>
         </div>
       </section>
       <section id="shelf" hidden>

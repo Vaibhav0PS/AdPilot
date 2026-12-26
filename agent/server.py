@@ -3,14 +3,17 @@
     python agent/server.py            # http://127.0.0.1:8787
 
 Serves the demo cases, streams each agent step as it finishes (one JSON object
-per line) and serves the creative files. Binds to localhost only: live runs
-call Amazon Bedrock with your own AWS sign-in.
+per line) and serves the creative files. Locally it answers only to localhost
+and signs in with your AWS profile. On Lambda (see deploy/) it is public, uses
+the function's role and enforces a daily limit on model calls.
 """
 from __future__ import annotations
 
 import json
 import mimetypes
+import os
 import re
+import shutil
 import sys
 import threading
 import time
@@ -29,12 +32,16 @@ from repository import Repository  # noqa: E402
 
 ROOT = AGENT_DIR.parent
 DIST = ROOT / "dist"
-PORT = 8787
+PORT = int(os.environ.get("PORT") or 8787)
 PROVIDER = "nova"
 # Hard ceiling for one run. The agent's own ledger stops before exceeding it.
 RUN_BUDGET_USD = 0.20
 RUN_MAX_CALLS = 80
 ALLOWED_HOSTS = {"127.0.0.1", "localhost"}
+PUBLIC = os.environ.get("ADPILOT_PUBLIC") == "1"
+LIMIT_TABLE = os.environ.get("ADPILOT_LIMIT_TABLE")
+DAILY_CALLS = int(os.environ.get("ADPILOT_DAILY_CALLS") or 600)
+CACHE_NAME = "adpilot-demo"
 
 # Judge creative requirements from the served frames themselves.
 media.DIRECT_VISUAL = True
@@ -86,6 +93,18 @@ def frame_jpeg(relative: str, seconds: float) -> bytes:
     return cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, 86])[1].tobytes()
 
 
+def calls_today(add: int = 0) -> int:
+    """Model calls made by the public copy today, optionally adding some."""
+    import boto3
+
+    table = boto3.resource("dynamodb").Table(LIMIT_TABLE)
+    day = time.strftime("%Y-%m-%d", time.gmtime())
+    updated = table.update_item(
+        Key={"day": day}, UpdateExpression="ADD calls :n", ExpressionAttributeValues={":n": add},
+        ReturnValues="ALL_NEW")
+    return int(updated["Attributes"]["calls"])
+
+
 def demo_requests() -> dict:
     return {r.case_id: r for r in Repository().load_requests("scored")}
 
@@ -122,7 +141,8 @@ def build_request(params: dict):
         raise ValueError("budget or limit out of range")
     if not re.fullmatch(r"2026-12-\d{2}", as_of):
         raise ValueError("cutoff must be a December 2026 date")
-    question = str(params.get("question") or row["question"])[:2000]
+    # Only the controls change the sentence. Free text is never accepted from callers.
+    question = row["question"]
     # Keep the sentence in step with the changed controls.
     question = question.replace(money_text(float(row["budget_usd"])), money_text(budget))
     question = re.sub(rf"\b{float(row['secondary_limit_pct']):g}%", f"{limit:g}%", question)
@@ -134,12 +154,16 @@ def run_events(params: dict, emit) -> None:
     """Plan one request, reporting each step through ``emit(event_dict)``."""
     request = build_request(params)
     live = params.get("mode", "live") == "live"
+    if live and LIMIT_TABLE and calls_today() >= DAILY_CALLS:
+        emit({"type": "error", "message": "Today's model limit for this public demo is used up. "
+                                          "Run without the model, or come back tomorrow."})
+        return
     run_id = f"ui-{time.strftime('%Y%m%d-%H%M%S')}-{int(time.time() * 1000) % 1000:03d}"
     started = time.time()
     options = {}
     if live:
         options = dict(mode="live", text_provider=PROVIDER, vision_provider=PROVIDER, budget_usd=RUN_BUDGET_USD,
-                       max_calls=RUN_MAX_CALLS, cache_namespace="adpilot-demo")
+                       max_calls=RUN_MAX_CALLS, cache_namespace=CACHE_NAME)
     else:
         options = dict(mode="offline", cache_namespace="adpilot-offline")
     try:
@@ -155,6 +179,8 @@ def run_events(params: dict, emit) -> None:
                                                    "step": to_jsonable(step)}))
     calls = [r for r in tools.recorder.records if r.kind == "generation"]
     ledger = tools.budget.snapshot() if tools.budget else {}
+    if live and LIMIT_TABLE and calls:
+        calls_today(len(calls))
     emit({"type": "done", "flags": trace["flags"], "row": row, "seconds": round(time.time() - started, 1),
           "usage": {"calls": len(calls), "cached": sum(r.kind == "cache_hit" for r in tools.recorder.records),
                     "input_tokens": sum(r.prompt_tokens or 0 for r in calls),
@@ -170,7 +196,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def local_only(self) -> bool:
         host = (self.headers.get("Host") or "").rsplit(":", 1)[0]
-        if host in ALLOWED_HOSTS:
+        if PUBLIC or host in ALLOWED_HOSTS:
             return True
         self.send_error(403, "localhost only")
         return False
@@ -184,7 +210,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def send_file(self, root: Path, relative: str):
+    def send_file(self, root: Path, relative: str, cache: str = "no-cache"):
         path = (root / relative).resolve()
         if not path.is_relative_to(root.resolve()) or not path.is_file():
             self.send_error(404)
@@ -204,6 +230,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(206 if match else 200)
         self.send_header("Content-Type", mimetypes.guess_type(path.name)[0] or "application/octet-stream")
         self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Cache-Control", cache)
         self.send_header("Content-Length", str(end - start + 1))
         if match:
             self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
@@ -225,7 +252,9 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local_only():
             return
         path = unquote(urlparse(self.path).path)
-        if path == "/api/status":
+        if path == "/api/health":
+            self.send_json({"ok": True})
+        elif path == "/api/status":
             self.send_json({"llm": llm_status(), "runBudgetUsd": RUN_BUDGET_USD})
         elif path == "/api/cases":
             repo = Repository()
@@ -240,13 +269,17 @@ class Handler(BaseHTTPRequestHandler):
                 return
             self.send_response(200)
             self.send_header("Content-Type", "image/jpeg")
+            self.send_header("Cache-Control", "public, max-age=3600")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
         elif path.startswith("/api/media/"):
-            self.send_file(config.DATASET_DIR / "media", path.removeprefix("/api/media/"))
+            self.send_file(config.DATASET_DIR / "media", path.removeprefix("/api/media/"), "public, max-age=3600")
         elif DIST.is_dir():
-            self.send_file(DIST, path.lstrip("/") or "index.html")
+            relative = path.lstrip("/") or "index.html"
+            # Built assets carry a content hash in their names; everything else is rechecked.
+            hashed = relative.startswith("assets/")
+            self.send_file(DIST, relative, "public, max-age=31536000, immutable" if hashed else "no-cache")
         else:
             self.send_error(404, "Run npm run build, or use npm run dev")
 
@@ -293,6 +326,10 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     ensure_dataset()
-    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    # Answers recorded at build time, so unchanged demo requests need no new model call.
+    seed, cache = ROOT / "seed-cache", config.RUNS_DIR / "cache" / CACHE_NAME
+    if seed.is_dir() and not cache.exists():
+        shutil.copytree(seed, cache)
+    server = ThreadingHTTPServer((os.environ.get("ADPILOT_BIND") or "127.0.0.1", PORT), Handler)
     print(f"AdPilot agent API on http://127.0.0.1:{PORT}")
     server.serve_forever()

@@ -47,7 +47,7 @@ export function campaignAgent({ openModal, inspect, draw }) {
     ctx,
     steps = {},
     result = null,
-    recorded = false;
+    live = false;
 
   const request = () => picked?.request;
   const adName = (id) => {
@@ -102,10 +102,19 @@ export function campaignAgent({ openModal, inspect, draw }) {
     const old = "$" + Number(r.budget_usd).toLocaleString("en-US");
     text = text.replace(old, $("aFunds").value);
     text = text.replace(new RegExp("\\b" + Number(r.secondary_limit_pct) + "%"), $("aCeiling").value);
-    $("question").textContent = text;
+    let html = esc(text);
+    const read = steps.extract?.data.texts.find((t) => t.field === "question");
+    for (const rule of read?.rules || [])
+      for (const q of rule.quotes) html = html.replace(esc(q.text), (m) => `<mark>${m}</mark>`);
+    $("question").innerHTML = html;
   }
 
+  const creatives = () =>
+    Object.keys(ctx?.ads || {}).filter((id) => ctx.ads[id].media);
+
   // ------------------------------------------------------------- live feed
+  const ruleItem = (r) =>
+    `<li><span class="tag ${r.model ? "nova" : ""}">${r.model ? "Nova" : "Template"}</span><b>${esc(words(r.kind))}</b><q>${esc(r.quotes[0]?.text)}</q></li>`;
   const detail = {
     gather(s) {
       const x = s.selected;
@@ -145,12 +154,14 @@ export function campaignAgent({ openModal, inspect, draw }) {
           : `${plural(rules.length, "rule")} found, ${fromModel} read by Nova${caught.length ? `, <b class="caught">${plural(caught.length, "model claim")} rejected</b>` : ""}`,
         `<ul>${caught
           .map((c) => `<li class="bad"><span class="tag">Rejected</span>${esc(c)}</li>`)
-          .join("")}${rules
-          .map(
-            (r) =>
-              `<li><span class="tag ${r.model ? "nova" : ""}">${r.model ? "Nova" : "Template"}</span><b>${esc(words(r.kind))}</b><q>${esc(r.quotes[0]?.text)}</q></li>`,
-          )
-          .join("")}</ul>`,
+          .join("")}${rules.filter((r) => r.model).map(ruleItem).join("")}</ul>${
+          rules.length > fromModel
+            ? `<details class="more"><summary>${rules.length - fromModel} more read by local templates</summary><ul>${rules
+                .filter((r) => !r.model)
+                .map(ruleItem)
+                .join("")}</ul></details>`
+            : ""
+        }`,
       ];
     },
     metrics(s) {
@@ -176,10 +187,12 @@ export function campaignAgent({ openModal, inspect, draw }) {
       if (!s.checks.length)
         return [`${plural(s.observations.length, "scene")} mapped; no creative rule to verify`, ""];
       const seen = new Map(s.observations.map((o) => [o.obs_id, o]));
-      const failed = s.checks.filter((c) => c.satisfied === false).length;
+      // One card per creative and verdict, however many placements share it.
+      const cards = [...new Map(s.checks.map((c) => [c.ad_id + c.satisfied, c])).values()];
+      const failed = cards.filter((c) => c.satisfied === false).length;
       return [
-        `${plural(s.checks.length, "check")} on real frames, ${failed} failed`,
-        `<div class="checks">${s.checks
+        `${plural(cards.length, "video")} checked on real frames, ${failed} failed`,
+        `<div class="checks">${cards
           .map((c) => {
             const o = c.observation_ids.map((id) => seen.get(id)).find((o) => o?.asset_path);
             const at = (o?.start_ms ?? 0) / 1000 + 0.4;
@@ -235,19 +248,31 @@ export function campaignAgent({ openModal, inspect, draw }) {
     const running = controller && !controller.signal.aborted;
     const next = STEPS.findIndex(([key]) => !steps[key]);
     if (!running && !Object.keys(steps).length) {
-      $("feed").innerHTML = `<li class="empty"><i data-lucide="bot"></i><h2>Ready for a brief</h2>
-        <p>The agent pulls only the evidence available at the cutoff, reads the client's rules, watches each creative and splits the budget. Money it can't justify stays unspent.</p></li>`;
-      draw();
+      const ads = creatives();
+      $("feed").innerHTML = `<li class="empty"><div class="reel">${ads
+        .map(
+          (id) =>
+            `<figure><video src="${esc(mediaUrl(ctx.ads[id].media))}" muted loop autoplay playsinline></video><figcaption>${esc(adName(id))}</figcaption></figure>`,
+        )
+        .join("")}</div>
+        <h2>${ads.length ? plural(ads.length, "video creative") + ". One budget." : "Ready for a brief"}</h2>
+        <p>Run the agent and it will pull the reports published by the cutoff, read the client's rules, watch each creative and split the money.</p></li>`;
       return;
     }
     const open = new Set([...$("feed").querySelectorAll("details[open]")].map((d) => d.dataset.key));
     $("feed").innerHTML = STEPS.map(([key, doing, done], i) => {
       const s = steps[key];
       if (!s)
-        return `<li class="${running && i === next ? "running" : "waiting"}"><span class="dot"></span><div><h3>${doing}</h3></div></li>`;
+        return `<li class="${running && i === next ? "running" : "waiting"}"><span class="dot"></span><div><h3>${doing}</h3>${
+          running && i === next && key === "requirements"
+            ? `<div class="scanning">${creatives()
+                .map((id) => `<span>${thumb(id, 0.4)}</span>`)
+                .join("")}</div>`
+            : ""
+        }</div></li>`;
       const [summary, body] = detail[key](s.data);
       const show = open.has(key) || ["requirements", "allocate"].includes(key);
-      return `<li class="done"><span class="dot"></span><div><h3>${done}<time>${s.at.toFixed(1)}s</time></h3><p>${summary.startsWith("Draft") ? esc(summary) : summary}</p>${body ? `<details data-key="${key}" ${show ? "open" : ""}><summary>Evidence</summary>${body}</details>` : ""}</div></li>`;
+      return `<li class="done"><span class="dot"></span><div><h3>${done}<time>${s.at < 0.1 ? "&lt;0.1" : s.at.toFixed(1)}s</time></h3><p>${summary.startsWith("Draft") ? esc(summary) : summary}</p>${body ? `<details data-key="${key}" ${show ? "open" : ""}><summary>Evidence</summary>${body}</details>` : ""}</div></li>`;
     }).join("");
   }
 
@@ -277,13 +302,13 @@ export function campaignAgent({ openModal, inspect, draw }) {
           (c) => c.ad_id === r.ad_id && c.satisfied === false,
         );
         const why = r.reason.startsWith("creative") && check ? named(check.detail) : r.detail || reason(r.reason);
-        return `<li><b>${esc(adName(r.ad_id))}</b> in ${esc(place(r.scope_id))}<small>${esc(why)}</small></li>`;
+        return `<li>${thumb(r.ad_id)}<div><b>${esc(adName(r.ad_id))}</b> in ${esc(place(r.scope_id))}<small>${esc(why)}</small></div></li>`;
       })
       .join("");
     const rationale = result && named(result.row.rationale);
     const u = result?.usage;
     const cost = u?.ledger?.spent_usd;
-    $("verdict").innerHTML = `<h2>The plan${recorded ? '<span class="tag">Recorded run</span>' : ""}</h2>
+    $("verdict").innerHTML = `<h2>The plan</h2>
       <div class="figures"><div><small>Funded</small><b>${usd(budget - alloc.unallocated_cents)}</b></div>
       <div><small>Held back</small><b class="held">${usd(alloc.unallocated_cents)}</b></div></div>
       <div class="split">${bar}<span class="rest" style="flex:${alloc.unallocated_cents}"></span></div>
@@ -294,9 +319,9 @@ export function campaignAgent({ openModal, inspect, draw }) {
       ${u ? `<p class="usage">${result.seconds}s · ${
         u.calls
           ? `${plural(u.calls, "new Nova call")}${u.cached ? ", " + u.cached + " reused" : ""} · ${(u.input_tokens + u.output_tokens).toLocaleString("en-US")} tokens${cost != null ? " · $" + cost.toFixed(4) : ""}`
-          : u.cached
-            ? `${plural(u.cached, "Nova answer")} reused from an identical earlier run · $0`
-            : "no model calls"
+          : live
+            ? "Nova's answers reused from an identical earlier run · $0"
+            : "model off"
       }</p>
       <button class="outline" id="saveTrace">Download evidence trace</button>` : ""}`;
     for (const button of $("verdict").querySelectorAll("[data-ad]"))
@@ -321,12 +346,16 @@ export function campaignAgent({ openModal, inspect, draw }) {
 
   // ------------------------------------------------------------------ run
   function receive(event) {
-    if (event.type === "case") ctx = event.context;
+    if (event.type === "case") {
+      ctx = event.context;
+      live = event.live;
+    }
     if (event.type === "step" && event.step.step !== "row")
       steps[event.step.step] = { at: event.at, data: event.step };
     if (event.type === "done") result = event;
     if (event.type === "error") openModal("The agent stopped", `<p>${esc(event.message)}</p>`);
     feed();
+    if (event.step?.step === "extract") inputs();
     if (event.type === "done" || event.step?.step === "allocate") verdict();
   }
 
@@ -336,7 +365,7 @@ export function campaignAgent({ openModal, inspect, draw }) {
     const { signal } = controller;
     steps = {};
     result = null;
-    recorded = false;
+    inputs();
     $("runAgent").disabled = $("runOffline").disabled = true;
     feed();
     verdict();

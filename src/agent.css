@@ -1,6 +1,9 @@
 #agent .heading {
   grid-template-columns: minmax(0, 1fr) auto;
 }
+#agent h1 {
+  white-space: normal;
+}
 .llm {
   grid-column: 2;
   grid-row: 1 / 3;
@@ -278,7 +281,9 @@
 }
 .checks .thumb {
   width: 100%;
+  height: auto;
   aspect-ratio: 16 / 9;
+  border-radius: 0;
 }
 .checks figcaption {
   padding: 9px 10px 11px;
@@ -341,11 +346,72 @@
 #feed .empty::after {
   display: none;
 }
-#feed .empty svg {
-  width: 38px;
-  height: 38px;
-  color: var(--lime);
-  margin-bottom: 12px;
+.reel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.reel figure {
+  margin: 0;
+}
+.reel video {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+  background: #222;
+}
+.reel figcaption {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: capitalize;
+}
+.scanning {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.scanning span {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  flex: 1;
+  max-width: 190px;
+}
+.scanning .thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.scanning span::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--lime);
+  box-shadow: 0 0 18px 7px #cefb6880;
+  animation: agentScan 1.1s ease-in-out infinite alternate;
+}
+@keyframes agentScan {
+  to {
+    left: calc(100% - 3px);
+  }
+}
+.question mark {
+  background: #cefb6826;
+  color: inherit;
+  box-shadow: inset 0 -2px var(--lime);
+  border-radius: 2px;
+}
+.hint {
+  color: #7d8281;
+  font-size: 11px;
+}
+#feed .more {
+  margin-top: 6px;
 }
 #verdict h2 {
   justify-content: space-between;
@@ -437,9 +503,17 @@
   font-size: 15px;
 }
 .refused li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
   font-size: 12px;
-  padding-left: 10px;
-  box-shadow: inset 2px 0 #ff8166;
+  padding: 8px;
+  border: 1px solid #ff816655;
+  border-radius: 10px;
+  background: #ff81660d;
+}
+.refused li .thumb {
+  filter: grayscale(0.8);
 }
 .refused small {
   display: block;

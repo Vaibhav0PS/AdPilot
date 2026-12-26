@@ -1,11 +1,9 @@
 import "@fontsource-variable/inter";
 import "./style.css";
-import { planner } from "./planner.js";
 import { analyze } from "./analyze.js";
 import { campaignAgent } from "./agent.js";
 import {
   createIcons,
-  ChartPie,
   PanelsTopLeft,
   FolderClosed,
   CircleHelp,
@@ -30,7 +28,6 @@ import {
   Bot,
 } from "lucide";
 const icons = {
-  ChartPie,
   PanelsTopLeft,
   FolderClosed,
   CircleHelp,
@@ -227,7 +224,6 @@ function tab(plan) {
 $("plan").onclick = () => tab(true);
 $("insights").onclick = () => tab(false);
 function show(data) {
-  if (!$("planner").hidden) refreshPlan(current);
   meta(data);
   timeline(data);
   $("progress").hidden = true;
@@ -405,31 +401,17 @@ $("export").onclick = () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 2000);
 };
-const refreshPlan = planner(openModal, () => {
-  navigate(false);
-  if (current.data) {
-    tab(true);
-    jump(current.data.experiment.t);
-  }
-});
-$("toBudget").onclick = $("campaign").onclick = () => navigate(false, true);
-function navigate(shelf, campaign = false, agent = false) {
+function navigate(shelf, agent = false) {
   stopBatch();
   $("agent").hidden = !agent;
   $("agentTab").setAttribute("aria-current", agent ? "page" : "false");
-  $("desk").hidden = shelf || campaign || agent;
-  $("planner").hidden = !campaign;
+  $("desk").hidden = shelf || agent;
   $("shelf").hidden = !shelf;
   $("studio").setAttribute(
     "aria-current",
-    shelf || campaign || agent ? "false" : "page",
+    shelf || agent ? "false" : "page",
   );
   if (agent) video.pause();
-  $("campaign").setAttribute("aria-current", campaign ? "page" : "false");
-  if (campaign) {
-    video.pause();
-    refreshPlan(current);
-  }
   window.scrollTo(0, 0);
   $("library").setAttribute("aria-current", shelf ? "page" : "false");
   if (shelf) {
@@ -628,8 +610,9 @@ const connectAgent = campaignAgent({
     select(item);
   },
 });
-$("agentTab").onclick = $("home").onclick = () => navigate(false, false, true);
+$("agentTab").onclick = $("home").onclick = $("toAgent").onclick = () =>
+  navigate(false, true);
 draw();
 select(sample);
-navigate(false, false, true);
+navigate(false, true);
 connectAgent().then(draw);
