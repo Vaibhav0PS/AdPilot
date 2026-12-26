@@ -8,6 +8,7 @@ import {
   interpolate,
   staticFile,
   useCurrentFrame,
+  useVideoConfig,
 } from "remotion";
 import { Audio, Video } from "@remotion/media";
 import {
@@ -76,7 +77,7 @@ const Slide = ({
     <Screen>{children}</Screen>
   </>
 );
-const Beat = ({
+export const Beat = ({
   title,
   sub,
   invert = false,
@@ -85,7 +86,7 @@ const Beat = ({
   sub: string;
   invert?: boolean;
 }) => {
-  const f = useCurrentFrame();
+  const f = (useCurrentFrame() * 24) / useVideoConfig().fps;
   return (
     <AbsoluteFill
       style={{
@@ -333,8 +334,8 @@ const Stack = () => {
     </AbsoluteFill>
   );
 };
-const Features = () => {
-  const f = useCurrentFrame();
+export const Features = () => {
+  const f = (useCurrentFrame() * 24) / useVideoConfig().fps;
   const count = Math.min(48, Math.floor(f / 2) + 1);
   return (
     <AbsoluteFill style={{ padding: "95px 110px" }}>
@@ -404,8 +405,8 @@ const Features = () => {
     </AbsoluteFill>
   );
 };
-const Graph = () => {
-  const f = useCurrentFrame();
+export const Graph = () => {
+  const f = (useCurrentFrame() * 24) / useVideoConfig().fps;
   return (
     <AbsoluteFill style={{ padding: "96px 112px" }}>
       <Kicker>04 / Scene detection</Kicker>
@@ -760,8 +761,8 @@ const SideBySide = () => {
     </AbsoluteFill>
   );
 };
-const Result = () => {
-  const f = useCurrentFrame();
+export const Result = () => {
+  const f = (useCurrentFrame() * 24) / useVideoConfig().fps;
   return (
     <AbsoluteFill style={{ padding: "108px 118px" }}>
       <Kicker>07 / Second review</Kicker>
@@ -831,8 +832,8 @@ const Result = () => {
     </AbsoluteFill>
   );
 };
-const Experiment = () => {
-  const f = useCurrentFrame();
+export const Experiment = () => {
+  const f = (useCurrentFrame() * 24) / useVideoConfig().fps;
   return (
     <AbsoluteFill style={{ padding: "105px 116px" }}>
       <Kicker>08 / Proposed campaign test</Kicker>

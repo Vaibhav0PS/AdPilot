@@ -1,0 +1,275 @@
+1
+00:00:00,089 --> 00:00:03,652
+Imagine you've got a hundred thousand
+rupees left for a video campaign.
+
+2
+00:00:03,732 --> 00:00:06,411
+The ad with the most clicks also has the
+most returns.
+
+3
+00:00:06,554 --> 00:00:07,992
+Would you still put your money behind it?
+
+4
+00:00:08,260 --> 00:00:13,171
+We built AdPilot to check the video, weigh
+the evidence, and decide where that money
+should go.
+
+5
+00:00:13,516 --> 00:00:17,354
+Let's take this twelve-second soda
+commercial through a real review.
+
+6
+00:00:17,387 --> 00:00:20,867
+I select the video, and the agent gets to
+work right here in my browser.
+
+7
+00:00:20,967 --> 00:00:22,602
+The footage stays on this device,
+
+8
+00:00:22,703 --> 00:00:24,830
+so I can review an unreleased campaign.
+
+9
+00:00:25,032 --> 00:00:27,158
+We built the interface in JavaScript with
+Vite.
+
+10
+00:00:27,243 --> 00:00:29,174
+Canvas gives us the actual video frames.
+
+11
+00:00:29,327 --> 00:00:31,521
+TensorFlow.js runs the vision model,
+
+12
+00:00:31,555 --> 00:00:33,554
+and our decision rules choose the next
+test.
+
+13
+00:00:33,645 --> 00:00:35,125
+Here's what happens behind the scenes.
+
+14
+00:00:35,158 --> 00:00:37,274
+The browser samples 48 frames.
+
+15
+00:00:37,340 --> 00:00:38,927
+A vision model called MobileNet
+
+16
+00:00:38,952 --> 00:00:41,184
+turns each frame into a set of visual
+features.
+
+17
+00:00:41,325 --> 00:00:43,135
+The agent compares those features,
+
+18
+00:00:43,201 --> 00:00:44,970
+checks for sudden changes in the pixels,
+
+19
+00:00:44,987 --> 00:00:46,632
+and maps the cuts onto a timeline.
+
+20
+00:00:46,673 --> 00:00:48,252
+Here, it finds five shots.
+
+21
+00:00:48,411 --> 00:00:50,394
+73 is an editing cue.
+
+22
+00:00:50,512 --> 00:00:51,680
+It can't predict sales.
+
+23
+00:00:51,932 --> 00:00:54,159
+What I care about is the note at the
+bottom.
+
+24
+00:00:54,184 --> 00:00:55,218
+Let's click it.
+
+25
+00:00:55,368 --> 00:00:58,941
+That takes me straight to the last cut, at
+10.75 seconds.
+
+26
+00:00:59,171 --> 00:01:00,195
+Now I can see it.
+
+27
+00:01:00,285 --> 00:01:02,761
+The shop button only appears in this final
+shot.
+
+28
+00:01:02,933 --> 00:01:04,941
+The agent measured the timing.
+
+29
+00:01:05,031 --> 00:01:06,424
+I checked what was on screen.
+
+30
+00:01:06,539 --> 00:01:08,883
+It suggests holding that frame for two
+seconds.
+
+31
+00:01:09,088 --> 00:01:10,604
+Here's how the two endings compare.
+
+32
+00:01:10,746 --> 00:01:12,737
+Watch the original on the left.
+
+33
+00:01:12,832 --> 00:01:14,524
+Both versions start together.
+
+34
+00:01:16,567 --> 00:01:19,140
+See that? The right one stays up a little
+longer.
+
+35
+00:01:19,319 --> 00:01:23,000
+So I made a second cut with that extra
+time and brought it back in.
+
+36
+00:01:23,227 --> 00:01:25,361
+The agent finds the same five shots.
+
+37
+00:01:25,479 --> 00:01:27,109
+The short ending warning is gone.
+
+38
+00:01:27,269 --> 00:01:31,252
+The pacing score moves from 71 to 96.
+
+39
+00:01:31,395 --> 00:01:33,395
+That tells me the edit worked as intended.
+
+40
+00:01:33,471 --> 00:01:34,706
+Will it sell more soda?
+
+41
+00:01:34,756 --> 00:01:36,630
+That's a question for real customers.
+
+42
+00:01:36,969 --> 00:01:38,647
+Here's the test I'd send to the team.
+
+43
+00:01:38,842 --> 00:01:40,418
+Split the audience evenly.
+
+44
+00:01:40,630 --> 00:01:42,639
+Keep the budget and placement the same.
+
+45
+00:01:42,995 --> 00:01:44,419
+Check whether more viewers finish the
+video,
+
+46
+00:01:44,529 --> 00:01:47,148
+without raising the cost per order.
+
+47
+00:01:47,292 --> 00:01:49,463
+Now let's put that decision to the test.
+
+48
+00:01:49,540 --> 00:01:53,471
+Here's a sample campaign for the same
+brand, with three channels and a limit on
+returns.
+
+49
+00:01:53,693 --> 00:01:57,111
+The agent checks which reports were
+available on the day we made the decision.
+
+50
+00:01:57,248 --> 00:02:00,956
+See that cheaper offer? It came in two
+days late, so it can't influence the plan.
+
+51
+00:02:01,238 --> 00:02:04,755
+Reels got the most clicks, but ten percent
+of its orders came back.
+
+52
+00:02:04,924 --> 00:02:07,891
+Our limit is eight percent, so it gets
+zero.
+
+53
+00:02:08,060 --> 00:02:12,086
+The agent ranks the other channels by cost
+per order and respects their spending
+caps.
+
+54
+00:02:12,213 --> 00:02:16,620
+That puts forty-five thousand into Shorts,
+and thirty thousand into Stories.
+
+55
+00:02:16,849 --> 00:02:20,375
+Two audiences, plus the setup fee, cost
+twenty-two thousand rupees.
+
+56
+00:02:20,671 --> 00:02:23,596
+The agent checks the reporting deadline
+and reserves the money.
+
+57
+00:02:23,884 --> 00:02:27,020
+Now watch what happens when I cut the
+budget to eighty-five thousand.
+
+58
+00:02:27,277 --> 00:02:31,005
+The test is off. Only ten thousand is
+left, so the agent holds it back.
+
+59
+00:02:31,181 --> 00:02:34,558
+Change the return limit instead, and the
+whole allocation shifts.
+
+60
+00:02:34,681 --> 00:02:36,102
+We can export every decision.
+
+61
+00:02:36,304 --> 00:02:40,470
+That's AdPilot. From the last second of an
+ad, to the last rupee of the plan.
+

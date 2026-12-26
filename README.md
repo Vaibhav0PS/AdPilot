@@ -1,18 +1,48 @@
 # AdPilot
 
-A video creative review studio. Pick a clip and inspect the moments worth testing before paying for an ad placement.
+A marketing team has ₹1 lakh left for launch. The ad with the most clicks also gets the most returns, and the offer disappears after 1.25 seconds. **Where should the money go, and can the team afford to test a longer ending?**
 
-[Watch or download the 48-second walkthrough](https://github.com/Vaibhav0PS/AdPilot/raw/refs/heads/main/demo/AdPilot.mp4)
+AdPilot reviews the video in the browser, points to an exact moment and proposes a controlled test. Its campaign planner checks the evidence available on the decision date, allocates the remaining budget and explains what it held back. Change the brief to see the decision change.
 
-![AdPilot showing the Sola ad, scene timeline and timestamped findings](demo/public/review.png)
+[Presentation source and chapters](demo/README.md) · [English subtitles](demo/AdPilot-3K.en.srt) · [Original studio walkthrough (0:48)](https://github.com/Vaibhav0PS/AdPilot/raw/refs/heads/main/demo/AdPilot.mp4)
+
+![AdPilot showing the Sola ad, scene timeline and timestamped findings](demo/public/studio60.png)
 
 **In the sample**, the shop button appears with just 1.25 seconds left. Open **A/B test plan → Compare endings** to preview the original beside a two-second hold. The preview changes playback only. It leaves your video untouched.
 
-The [editable Remotion demo](demo/README.md) runs for 48 seconds and includes browser captures, the original product spot and the side-by-side replay.
+We made a second file with that extra 0.75 seconds and ran it through AdPilot. The pacing score rose from 71 to 96, and both reviews detected five shots. This is a check on the editing rule. We would need a campaign test to measure whether the change affects completion rates and cost per order.
+
+## Change the decision
+
+Open **Campaign** or **Plan campaign budget**. The proposed edit comes from the active clip. Every clip uses the same four fictional delivery reports for this simulation. Uploading a video never creates real marketing data.
+
+![Campaign planner with the original budget and return limit](demo/public/budget60.png)
+
+| Try these settings | What the agent decides |
+| --- | --- |
+| ₹1,00,000 budget, 8% limit, 18 Dec | Reels has 6,200 clicks, but 18 of 180 orders came back. Its 10% return rate disqualifies it. Shorts gets ₹45,000 and Stories gets ₹30,000. The test gets ₹22,000 and ₹3,000 stays unspent. |
+| Lower the budget to ₹85,000 | After media, ₹10,000 remains. It cannot cover two ₹10,000 groups plus setup, so the test stays unfunded. |
+| Keep ₹85,000 and raise the limit to 10% | Reels qualifies at exactly 10%. It costs ₹100 per order and takes ₹60,000. The other ₹25,000 goes to Shorts. |
+| Reset, then move the decision date to 20 Dec | Report IN-44 becomes available. The new pooled cost puts Stories first. Four live days plus two reporting days would put results on 26 Dec, past the deadline. |
+
+**View reports** shows the source IDs, dates and exclusions. **Export plan** saves a JSON snapshot with the brief, evidence, test, allocations and balance. The planner pools spend and returns across completed, eligible records, then divides both by total orders. It fills media caps in ascending order of historical cost per order. The A/B test uses separate inventory and requires enough money and time for both groups.
+
+The planner runs locally against the sample scenario. It never buys ads or connects to a live account. Historical costs guide the ranking and do not guarantee future results.
+
+## How we built it
+
+| Component | Role |
+| --- | --- |
+| JavaScript, CSS and Vite | Video workspace, timeline, reports and static build |
+| HTML video and Canvas | Seek through the selected clip and extract frames locally |
+| TensorFlow.js and MobileNet V2 | Compare visual features between frames |
+| JavaScript decision rules | Detect cuts, score the edit, prioritize a finding and suggest a test |
+| [Allocation policy](src/allocate.js) | Apply the reporting cutoff, check eligibility and return limits, rank channels, and check test cost and timing |
+| [Remotion](demo/README.md) | Animate the pitch from browser captures and original product footage |
 
 ## Try it
 
-Use Node 22.13+ or 24+. Run `npm ci` and `npm run dev`, then open the address Vite prints. For a static deployment, run `npm run build` and serve `dist/` with byte-range support. Run `npm test` for the review policy tests.
+Use Node 22.13+ or 24+. Run `npm ci` and `npm run dev`, then open the address Vite prints. For a static deployment, run `npm run build` and serve `dist/` with byte-range support. Run `npm test` to check the review policy and campaign logic, including budget conservation across all 1,470 combinations of the controls.
 
 1. Play the original 12-second **Sola** spot or drag a video onto the page. Use an H.264 MP4 for the broadest browser compatibility.
 2. Scrub the filmstrip or click any insight to inspect that moment. Space toggles playback and the arrow keys move a second.
@@ -30,4 +60,4 @@ The bundled [Google MobileNet V2 0.50/224 model](https://tfhub.dev/google/imagen
 
 ## Background
 
-This project grew out of our earlier HackerRank Orchestrate campaign allocation work. The browser video studio and its review engine were built separately for Cosmicraft.
+This project grew out of our HackerRank Orchestrate campaign allocation work. For Cosmicraft, we built the browser video studio and reimplemented a subset of the allocation logic with independent sample reports.

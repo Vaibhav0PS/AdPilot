@@ -60,7 +60,7 @@ export const Pointer: React.FC<{
   fromX: number;
   fromY: number;
 }> = ({ x, y, fromX, fromY }) => {
-  const frame = useCurrentFrame();
+  const frame = (useCurrentFrame() * 24) / useVideoConfig().fps;
   return (
     <div
       style={{

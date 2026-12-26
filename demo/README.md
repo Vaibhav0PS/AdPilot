@@ -1,6 +1,32 @@
 # AdPilot videos
 
-## Hackathon presentation
+## Hackathon presentation · 3K at 60 fps
+
+Open **AdPilot3K** in Remotion Studio. The 2:42 presentation has 9,720 frames at 2880 × 1620. The footage, browser captures, faster narration, music and English captions are included in this directory.
+
+| Start | Section |
+| --- | --- |
+| 0:00 | Why a campaign with ₹1 lakh left should look beyond clicks |
+| 0:13 | Upload the Sola video and review it locally |
+| 0:25 | JavaScript, Vite, Canvas, TensorFlow.js and the decision rules |
+| 0:34 | Sample 48 frames and detect five shots |
+| 0:48 | Inspect the offer at 10.75 seconds |
+| 1:11 | Compare both endings in real time |
+| 1:19 | Recheck the revised cut and design a controlled test |
+| 1:47 | Open the campaign planner and exclude a late report |
+| 2:01 | Apply the return ceiling and price the experiment |
+| 2:24 | Lower the budget, change the limit and export the new decision |
+
+Run `npm ci` and `npm run dev` in this directory. Edit `src/Presentation.tsx` and check the project with `npm run lint`. The earlier cuts remain editable as **HackathonPitch** and **AdPilot**.
+
+```sh
+npx remotion render AdPilot3K out/AdPilot3K.mp4 --crf=18 --jpeg-quality=95
+ffmpeg -i out/AdPilot3K.mp4 -i AdPilot-3K.en.srt -map 0:v -map 0:a -map 1:s -c copy -c:s mov_text -metadata:s:s:0 language=eng -disposition:s:0 0 -movflags +faststart AdPilot-3K60.mp4
+```
+
+The animation uses high-resolution captures from the working browser app. The pointer, drag gesture, framing and callouts are animated. The campaign values are calculated by the planner from fictional reports. The product animation was rendered separately at 3K and 60 fps for this cut. The app uses a lighter 720p source file for analysis. The voiceover and original music were generated with OpenAI Sound and edited locally. [English subtitles](AdPilot-3K.en.srt) are available separately.
+
+## Earlier video review draft
 
 Open **HackathonPitch** for the 2 minute 58 second narrated presentation. It runs at 24 fps in 1920 × 1080. The original 48-second cut is available separately under **AdPilot**.
 
