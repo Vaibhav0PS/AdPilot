@@ -60,7 +60,22 @@ const sample = {
   format: "MP4",
   poster: "./sola.jpg",
 };
-const library = [sample];
+const originals = [
+  sample,
+  {
+    name: "Orbit — No. 01",
+    url: "./orbit.mp4",
+    format: "MP4",
+    poster: "./orbit.jpg",
+  },
+  {
+    name: "Luma — Rose Dew",
+    url: "./luma.mp4",
+    format: "MP4",
+    poster: "./luma.jpg",
+  },
+];
+const library = [...originals];
 let current,
   controller,
   raf,
@@ -170,7 +185,7 @@ function meta({ duration, w, h }) {
     current.format,
     w + " × " + h,
     clock(duration),
-    current === sample ? "Sample video" : "Local video",
+    originals.includes(current) ? "Sample video" : "Local video",
   ].join("   ·   ");
   $("seek").max = duration;
   $("total").textContent = clock(duration);
@@ -396,10 +411,14 @@ const refreshPlan = planner(openModal, () => {
 });
 $("toBudget").onclick = $("campaign").onclick = () => navigate(false, true);
 function navigate(shelf, campaign = false) {
+  stopBatch();
   $("desk").hidden = shelf || campaign;
   $("planner").hidden = !campaign;
   $("shelf").hidden = !shelf;
-  $("studio").setAttribute("aria-current", shelf || campaign ? "false" : "page");
+  $("studio").setAttribute(
+    "aria-current",
+    shelf || campaign ? "false" : "page",
+  );
   $("campaign").setAttribute("aria-current", campaign ? "page" : "false");
   if (campaign) {
     video.pause();
@@ -412,21 +431,100 @@ function navigate(shelf, campaign = false) {
     cards();
   }
 }
+let batchController;
+function stopBatch() {
+  batchController?.abort();
+  batchController = null;
+  for (const preview of $("cards").querySelectorAll("video")) preview.pause();
+  $("playAll").textContent = "Play all";
+  $("reviewAll").disabled = false;
+  $("reviewAll").textContent = "Analyze all";
+  $("batchStatus").textContent = "";
+}
+function details(item, el) {
+  const data = item.data;
+  el.querySelector("span").textContent = data
+    ? clock(data.duration, true) +
+      " · " +
+      data.shots.length +
+      (data.shots.length === 1 ? " shot · " : " shots · ") +
+      (data.usingVision ? "MobileNet V2" : "Motion only")
+    : "Open video";
+  el.querySelector("em").textContent = data
+    ? data.experiment.title + "   ↗"
+    : "";
+}
 function cards() {
   $("cards").replaceChildren();
   for (const item of library) {
     const el = document.createElement("button");
-    el.innerHTML = '<img alt=""><strong></strong><span></span>';
-    el.querySelector("img").src =
-      item.data?.frames[0].img || item.poster || "./mark.svg";
+    el.innerHTML =
+      '<video muted loop playsinline preload="none"></video><strong></strong><span></span><em></em>';
+    const preview = el.querySelector("video");
+    preview.poster = item.poster || item.data?.frames[0].img || "./mark.svg";
+    preview.muted = true;
+    preview.src = item.url;
     el.querySelector("strong").textContent = item.name;
-    el.querySelector("span").textContent = item.data
-      ? clock(item.data.duration) + " · Score " + item.data.score
-      : "Open video";
+    details(item, el);
     el.onclick = () => select(item);
     $("cards").append(el);
   }
 }
+$("playAll").onclick = async () => {
+  const list = [...$("cards").querySelectorAll("video")];
+  if (list.some((v) => !v.paused)) {
+    list.forEach((v) => v.pause());
+    $("playAll").textContent = "Play all";
+    return;
+  }
+  $("playAll").textContent = "Pause all";
+  const plays = await Promise.allSettled(list.map((v) => v.play()));
+  if (!$("shelf").hidden && plays.some((p) => p.status === "rejected")) {
+    $("batchStatus").textContent =
+      "Some videos couldn’t play. Open a clip to check its format.";
+    if (list.every((v) => v.paused)) $("playAll").textContent = "Play all";
+  }
+};
+$("reviewAll").onclick = async () => {
+  batchController = new AbortController();
+  const { signal } = batchController;
+  $("reviewAll").disabled = true;
+  $("reviewAll").textContent = "Analyzing…";
+  try {
+    for (const [idx, item] of library.entries()) {
+      if (!item.data) {
+        const result = await analyze(item.url, signal, (p) => {
+          if (signal.aborted) return;
+          $("batchStatus").textContent =
+            "Reviewing " +
+            (idx + 1) +
+            " of " +
+            library.length +
+            " · " +
+            item.name +
+            " · " +
+            p.progress +
+            "%";
+        });
+        if (signal.aborted) return;
+        item.data = result;
+      }
+      details(item, $("cards").children[idx]);
+    }
+    $("batchStatus").textContent =
+      library.length +
+      " clips reviewed on this device. Each suggestion comes from the selected video’s own frames.";
+  } catch (error) {
+    if (!signal.aborted)
+      $("batchStatus").textContent = "Review stopped. " + error.message;
+  } finally {
+    if (!signal.aborted) {
+      $("reviewAll").disabled = false;
+      $("reviewAll").textContent = "Analyze all";
+      batchController = null;
+    }
+  }
+};
 $("library").onclick = () => navigate(true);
 $("home").onclick = $("studio").onclick = () => navigate(false);
 async function select(item) {
@@ -468,11 +566,12 @@ async function select(item) {
     });
     if (!signal.aborted) {
       show(item.data);
-      if (!$("shelf").hidden) cards();
+      if (!$("shelf").hidden)
+        details(item, $("cards").children[library.indexOf(item)]);
     }
   } catch (error) {
     if (signal.aborted) return;
-    if (item !== sample) {
+    if (!originals.includes(item)) {
       library.splice(library.indexOf(item), 1);
       URL.revokeObjectURL(item.url);
       select(sample);

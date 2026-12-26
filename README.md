@@ -44,11 +44,19 @@ The planner runs locally against the sample scenario. It never buys ads or conne
 
 Use Node 22.13+ or 24+. Run `npm ci` and `npm run dev`, then open the address Vite prints. For a static deployment, run `npm run build` and serve `dist/` with byte-range support. Run `npm test` to check the review policy and campaign logic, including budget conservation across all 1,470 combinations of the controls.
 
-1. Play the original 12-second **Sola** spot or drag a video onto the page. Use an H.264 MP4 for the broadest browser compatibility.
+1. Open **Library** and choose **Play all**, then **Analyze all**. Compare three original ads or drag in a video of your own. Use an H.264 MP4 for the broadest browser compatibility.
 2. Scrub the filmstrip or click any insight to inspect that moment. Space toggles playback and the arrow keys move a second.
 3. Open **A/B test plan** for a proposed edit and measurement plan. **Export report** saves a text brief. Library entries last until refresh.
 
-The sample is an original procedural product animation with an instrumental generated using OpenAI Sound. No account, cloud uploads or advertising spend are required.
+![Three ads reviewed in the creative library](demo/public/library-three.png)
+
+| Ad | Finding in our browser run | Edit to test |
+| --- | --- | --- |
+| Sola · Citrus Rush | Five shots with 1.25 seconds for the closing offer | Hold the final card for two seconds |
+| Orbit · No. 01 | Three shots with a dark opening | Open on a better-lit view of the watch |
+| Luma · Rose Dew | A single 7.5-second shot | Cut to a product detail halfway through |
+
+All three product animations are original and use excerpts of an instrumental generated with OpenAI Sound. No account, cloud uploads or advertising spend are required.
 
 ## Local vision engine
 

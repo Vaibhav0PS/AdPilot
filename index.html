@@ -251,12 +251,19 @@
         </div>
       </section>
       <section id="shelf" hidden>
-        <div class="heading"><h1>Library</h1></div>
-        <p>
-          Sample ad and videos added in this tab. Uploaded videos clear on
-          refresh.
-        </p>
+        <div class="heading">
+          <h1>Creative library</h1>
+          <div class="details">
+            Choose an ad to inspect its timeline. Uploads stay in this tab until
+            refresh.
+          </div>
+          <div class="row" id="batchActions">
+            <button class="outline" id="playAll">Play all</button>
+            <button class="primary" id="reviewAll">Analyze all</button>
+          </div>
+        </div>
         <div id="cards"></div>
+        <p id="batchStatus" role="status"></p>
       </section>
     </main>
     <dialog id="modal">
