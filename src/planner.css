@@ -1,0 +1,302 @@
+#planner .details {
+  white-space: normal;
+}
+#planner .heading {
+  align-items: center;
+}
+#toBudget {
+  width: 100%;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  color: var(--lime);
+  font-size: 13px;
+}
+#toBudget svg:last-child {
+  margin-left: auto;
+}
+#savePlan {
+  grid-column: 2;
+  grid-row: 1/3;
+}
+.budgetGrid {
+  display: grid;
+  grid-template-columns: minmax(320px, 0.43fr) 1fr;
+  gap: 24px;
+  align-items: start;
+  font-variant-numeric: tabular-nums;
+  padding-bottom: 40px;
+}
+.brief,
+.ledger {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 28px;
+  min-width: 0;
+}
+.budgetGrid .row,
+.sourceRow .row,
+.brief label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.budgetGrid .row button,
+.sourceRow b,
+#trial b {
+  color: var(--lime);
+  font-size: 13px;
+  font-weight: 550;
+  gap: 4px;
+}
+#backToEdit {
+  display: flex;
+  text-align: left;
+  width: 100%;
+  gap: 13px;
+  padding-bottom: 24px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid var(--line);
+}
+#backToEdit span {
+  flex: 1;
+  min-width: 0;
+}
+#backToEdit b {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 550;
+}
+#cutPreview {
+  width: 83px;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 7px;
+}
+.budgetGrid small {
+  display: block;
+  color: var(--muted);
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 450;
+}
+.brief label {
+  margin: 32px 0 15px;
+  color: #cdd1cc;
+  font-size: 13px;
+}
+.brief output {
+  font-size: 19px;
+  color: white;
+  font-weight: 550;
+  letter-spacing: -0.5px;
+}
+.brief input {
+  accent-color: var(--lime);
+  cursor: pointer;
+  width: 100%;
+  margin: 0;
+  height: 6px;
+  display: block;
+}
+.brief p,
+#trial p {
+  color: var(--muted);
+  line-height: 1.65;
+  font-size: 13px;
+  margin-top: 12px;
+}
+.brief p {
+  border-top: 1px solid var(--line);
+  margin-top: 40px;
+  padding-top: 20px;
+}
+#totals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 26px 0 19px;
+  font-size: 13px;
+  color: var(--muted);
+}
+#totals strong {
+  display: block;
+  font-size: clamp(22px, 2.25vw, 36px);
+  letter-spacing: -0.05em;
+  color: white;
+  margin-top: 5px;
+  font-weight: 540;
+}
+#totals > div:first-child strong {
+  color: var(--lime);
+}
+#allocationBar {
+  display: flex;
+  border-radius: 5px;
+  overflow: hidden;
+  height: 19px;
+  margin-bottom: 24px;
+}
+#allocationBar div {
+  transition: width 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
+  box-shadow: inset -2px 0 var(--panel);
+}
+.channel {
+  display: grid;
+  grid-template-columns: 1.2fr 0.7fr 1fr 1fr 0.94fr;
+  text-align: right;
+  align-items: center;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+.channel > div {
+  font-weight: 580;
+}
+.channel > :first-child {
+  text-align: left;
+}
+.channel i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 9px;
+}
+.channel > div:first-child small {
+  margin-left: 18px;
+}
+.headingRow {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 9px 0 12px;
+}
+.warn,
+.warn small,
+#trial .warn,
+.sourceRow b.warn {
+  color: #ffb676;
+}
+#trial {
+  margin-top: 22px;
+  padding: 18px 20px;
+  background: #222425;
+  border: 1px solid #323535;
+  border-radius: 11px;
+}
+#trial p {
+  margin: 8px 0 14px;
+  color: #d1d4cf;
+}
+.math {
+  font-size: 14px;
+  font-weight: 510;
+  line-height: 1.6;
+}
+#trial small {
+  line-height: 1.5;
+}
+.sourceRow {
+  border-top: 1px solid #343635;
+  padding-top: 12px;
+}
+.sourceRow p {
+  margin: 5px 0 12px !important;
+  font-size: 13px;
+}
+@media (max-width: 1050px) {
+  .brief,
+  .ledger {
+    padding: 20px;
+  }
+  .budgetGrid {
+    gap: 15px;
+    grid-template-columns: 290px 1fr;
+  }
+}
+@media (max-width: 895px) {
+  .budgetGrid {
+    grid-template-columns: 1fr;
+  }
+  .brief label {
+    margin: 22px 0 11px;
+  }
+  .brief p {
+    margin-top: 22px;
+  }
+  #backToEdit {
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+  }
+}
+@media (max-width: 710px) {
+  .nav {
+    gap: 9px;
+  }
+  nav {
+    gap: 12px;
+    margin-left: 6px;
+  }
+  #help {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  nav {
+    gap: 0;
+    margin: 0;
+  }
+  nav button {
+    width: 29px;
+  }
+  .nav .primary {
+    font-size: 0;
+    gap: 0;
+    padding: 0;
+    width: 36px;
+  }
+  .brief,
+  .ledger {
+    padding: 16px;
+  }
+  #planner .details {
+    white-space: normal;
+    grid-column: 1/-1;
+    line-height: 1.5;
+  }
+  #savePlan {
+    grid-row: 1;
+    font-size: 0;
+    gap: 0;
+    width: 36px;
+  }
+  .channel > :nth-child(2) {
+    display: none;
+  }
+  .channel {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    font-size: 12px;
+  }
+  .channel small,
+  .headingRow {
+    font-size: 10px;
+  }
+  .channel i {
+    margin-right: 4px;
+    width: 6px;
+    height: 6px;
+  }
+  .channel > div:first-child small {
+    margin-left: 0;
+  }
+  #totals strong {
+    font-size: 20px;
+  }
+  #trial {
+    padding: 14px;
+  }
+  #trial .row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
