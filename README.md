@@ -2,6 +2,21 @@
 
 **Would you spend ₹60,000 on the channel with the cheapest orders?** In our simulated launch, Reels brought in 6,200 clicks and 180 orders at ₹100 each. Then 18 orders came back. That puts returns at 10%, above the client’s 8% ceiling.
 
+## The campaign agent
+
+Open **Agent**, pick a client request and press **Run agent**. The agent retrieves only the reports published by the cutoff, reads the client's rules, watches each creative, gates every placement, splits the budget, designs the next test and checks every number in its write-up. Money it cannot justify stays unspent. Amazon Nova 2 Lite on Amazon Bedrock reads and looks; Python decides. The three brands and all reports are fictional.
+
+It was first built for HackerRank Orchestrate. Here it runs on new demo data with a live interface.
+
+```sh
+pip install -r agent/requirements.txt
+npm ci && npm run build
+aws sso login --profile dev-aws   # any profile with Bedrock access in ap-south-1, named dev-aws
+python agent/server.py            # http://127.0.0.1:8787
+```
+
+The server listens on localhost only and caps each run at $0.20 of model spend. **Run without the model** shows the deterministic path with no AWS account.
+
 ## Why advertising teams face this decision
 
 The next media buy can come due while the results of the last one are still changing. A customer can buy days after clicking an ad, and a returned order can change the value of a reported sale. Google Ads documents both [conversion delays](https://support.google.com/google-ads/answer/6239119?hl=en) and [adjustments for returns](https://support.google.com/google-ads/answer/7686447?hl=en).

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#101111" />
-    <title>AdPilot · Creative studio</title>
+    <title>AdPilot · Campaign agent</title>
     <link rel="icon" href="./mark.svg" />
   </head>
   <body>
@@ -14,7 +14,10 @@
           <img src="./mark.svg" alt="" />AdPilot
         </button>
         <nav>
-          <button id="studio" aria-current="page">
+          <button id="agentTab" aria-current="page">
+            <i data-lucide="bot"></i>Agent
+          </button>
+          <button id="studio">
             <i data-lucide="panels-top-left"></i>Studio
           </button>
           <button
@@ -44,7 +47,30 @@
       </div>
     </header>
     <main class="wrap">
-      <section id="desk">
+      <section id="agent">
+        <div class="heading">
+          <h1>Campaign agent</h1>
+          <div class="details">Reads the reports and rules, watches the creatives, then decides where each dollar goes. Demo brands and data are fictional.</div>
+          <button class="llm" id="llm" title="Check the model connection again">Connecting…</button>
+        </div>
+        <div class="agentGrid">
+          <div class="ask">
+            <div id="cases" role="radiogroup" aria-label="Client request"></div>
+            <p class="question" id="question"></p>
+            <label for="aBudget">Budget <output for="aBudget" id="aFunds"></output></label>
+            <input type="range" id="aBudget" min="100" max="3000" step="50" />
+            <label for="aLimit"><span id="limitName">Limit</span> <output for="aLimit" id="aCeiling"></output></label>
+            <input type="range" id="aLimit" min="1" max="15" step="1" />
+            <label for="aCutoff">Evidence through <output for="aCutoff" id="aAsOf"></output></label>
+            <input type="range" id="aCutoff" min="14" max="22" step="1" />
+            <button class="primary" id="runAgent" disabled><i data-lucide="play"></i>Run agent</button>
+            <button id="runOffline" disabled>Run without the model (rules only)</button>
+          </div>
+          <ol id="feed" aria-live="polite"></ol>
+          <aside id="verdict"></aside>
+        </div>
+      </section>
+      <section id="desk" hidden>
         <div class="heading">
           <div class="name">
             <h1 id="name"></h1>

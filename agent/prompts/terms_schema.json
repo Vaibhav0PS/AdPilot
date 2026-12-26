@@ -1,0 +1,263 @@
+{
+ "type": "object",
+ "properties": {
+  "terms": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "budget_statement",
+       "shared_cap",
+       "spend_cap",
+       "fixed_option",
+       "booking_constraint",
+       "projection_rule",
+       "contribution",
+       "min_outcomes",
+       "test_budget",
+       "test_slot",
+       "result_deadline",
+       "conditional_test",
+       "reference_delivery",
+       "secondary_requirement",
+       "creative_requirement",
+       "peer_reference",
+       "market_status",
+       "measurement_rule",
+       "limit_status",
+       "assignment_rule",
+       "arm_change",
+       "other"
+      ]
+     },
+     "label": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "subjects": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "quotes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "values": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "text": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "name",
+        "text"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "flags": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "after_incentive",
+        "at_most_once",
+        "at_most_one",
+        "backup",
+        "before_incentive",
+        "ceiling",
+        "closed",
+        "combined_secondary",
+        "control",
+        "copy_language",
+        "crop",
+        "dashboard",
+        "deduplicated",
+        "deduplicated_roster",
+        "defer_if_pending",
+        "ended",
+        "exclude_operational_dashboard",
+        "final",
+        "floor",
+        "full",
+        "full_budget_alternatives",
+        "funnel_count",
+        "held_fixed",
+        "indivisible",
+        "latest_signed_replaces",
+        "leave_unallocated_if_nonpositive",
+        "local_only",
+        "max_duration",
+        "minimum",
+        "must_not_show",
+        "must_show",
+        "mutually_exclusive",
+        "net_of_returns",
+        "next_window",
+        "no_partial",
+        "non_qualifying",
+        "not_approved",
+        "open",
+        "operational",
+        "overlap",
+        "overlaps",
+        "partial_window",
+        "peer_outcome",
+        "pending_review",
+        "planning_attribution",
+        "pooling_allowed",
+        "pooling_not_allowed",
+        "price_times_outcomes_per_dollar",
+        "provisional",
+        "qualifying",
+        "randomized",
+        "repeat_users",
+        "replaces_previous",
+        "separate",
+        "served_window",
+        "settled_zero_required",
+        "signed",
+        "start_is_day_zero",
+        "superseded",
+        "text_only",
+        "this_booking_only",
+        "treatment",
+        "use_latest_even_if_pending",
+        "worst_case_required",
+        "zero_required"
+       ]
+      }
+     },
+     "condition": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "legs": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "subjects": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "values": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string"
+           },
+           "text": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "name",
+           "text"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       "required": [
+        "subjects",
+        "values"
+       ],
+       "additionalProperties": false
+      }
+     }
+    },
+    "required": [
+     "kind",
+     "label",
+     "subjects",
+     "quotes",
+     "values",
+     "flags",
+     "condition",
+     "legs"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "questions": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "quote": {
+      "type": "string"
+     },
+     "ask": {
+      "type": "string"
+     },
+     "topic": {
+      "type": "string",
+      "enum": [
+       "allocation",
+       "comparison",
+       "test_design",
+       "creative",
+       "metric",
+       "bound",
+       "timing",
+       "other"
+      ]
+     }
+    },
+    "required": [
+     "quote",
+     "ask",
+     "topic"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "ignored": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "reason": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "text",
+     "reason"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ "required": [
+  "terms",
+  "questions",
+  "ignored"
+ ],
+ "additionalProperties": false
+}

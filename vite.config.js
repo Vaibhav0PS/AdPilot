@@ -1,2 +1,4 @@
 import { defineConfig } from "vite";
-export default defineConfig({ base: "./" });
+// The campaign agent is a local Python service: python agent/server.py
+const proxy = { "/api": "http://127.0.0.1:8787" };
+export default defineConfig({ base: "./", server: { proxy }, preview: { proxy } });

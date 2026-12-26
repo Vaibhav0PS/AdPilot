@@ -1,0 +1,39 @@
+{
+  "scene_catalog": {
+    "type": "object",
+    "properties": {
+      "frames": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "frame_id": {"type": "integer"},
+            "visible_text": {"type": "array", "items": {"type": "string"}},
+            "people": {"type": "array", "items": {"type": "string"}},
+            "objects": {"type": "array", "items": {"type": "string"}},
+            "product": {"type": "string"},
+            "ui_elements": {"type": "array", "items": {"type": "string"}},
+            "layout": {"type": "string"},
+            "text_legible": {"type": "boolean"}
+          },
+          "required": ["frame_id", "visible_text", "people", "objects", "product", "ui_elements", "layout", "text_legible"],
+          "additionalProperties": false
+        }
+      },
+      "scene_summary": {"type": "string"}
+    },
+    "required": ["frames", "scene_summary"],
+    "additionalProperties": false
+  },
+  "requirement_check": {
+    "type": "object",
+    "properties": {
+      "verdict": {"type": "string", "enum": ["shown", "not_shown", "uncertain"]},
+      "frame_ids": {"type": "array", "items": {"type": "integer"}},
+      "evidence": {"type": "string"},
+      "needs_motion_or_audio": {"type": "boolean"}
+    },
+    "required": ["verdict", "frame_ids", "evidence", "needs_motion_or_audio"],
+    "additionalProperties": false
+  }
+}

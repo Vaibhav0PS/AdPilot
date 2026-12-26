@@ -1,0 +1,13 @@
+# Tested with CPython 3.13.2 on Windows 11. Pinned to the versions used for the scored run.
+httpx==0.28.1
+python-dotenv==1.0.0
+jsonschema==4.25.1
+opencv-python-headless==4.12.0.88
+numpy==2.2.6
+pillow==11.3.0
+pytest==8.3.5
+# Bedrock (Nova 2 Lite, Ergo): boto3 only resolves credentials; botocore signs SigV4. Requests go through httpx.
+boto3==1.44.23
+botocore==1.44.23
+# Demo data only: builds the recut creatives.
+imageio-ffmpeg==0.6.0
