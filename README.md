@@ -28,7 +28,7 @@ Amazon Nova 2 Lite on Amazon Bedrock does the reading and looking. Python makes 
 | Orbit, watch pre-orders | $700 / $500 | Singapore, still pending, and a text ad over the 5% cancellation limit |
 | Luma, serum samples | $500 / $400 | A text ad that cannot show the bottle, and Denver over the 10% rejection limit |
 
-Change the budget, the limit or the cutoff date and the plan changes with it. **Studio** reviews any video you drop in, entirely in your browser.
+Change the budget, the limit or the cutoff date and the plan changes with it. **Video review** scores any video you drop in, entirely in your browser. Press **Have the AI watch this video** and 12 still frames go to Amazon Nova, which says what the ad shows, when the product first appears and what to fix before spending. Nothing is sent until you press it.
 
 ## Architecture
 
@@ -45,10 +45,11 @@ Browser ── Lambda function URL (streaming) ── one container on AWS Lambd
 | Agent | [`agent/`](agent), with an independent [evaluator](agent/evaluation) that re-derives each decision |
 | Agent screen | [`src/agent.js`](src/agent.js) |
 | Video review (MobileNet V2 in the browser) | [`src/review.js`](src/review.js), [`src/analyze.js`](src/analyze.js) |
+| AI review of an uploaded video | [`src/aiReview.js`](src/aiReview.js), [`agent/video_review.py`](agent/video_review.py) |
 | Demo data builder | [`scripts/demo_data.py`](scripts/demo_data.py) |
 | Lambda container and CloudFormation | [`deploy/`](deploy) |
 
-The public demo is limited to the built-in requests and their controls, takes no free text, caps each run at $0.20 of model spend and caps model calls per day. Answers from identical earlier runs are reused at no cost.
+The public demo takes no free text. It accepts only the built-in requests, their controls and up to 12 small video frames for review, caps each run at $0.20 of model spend and caps model calls per day. Answers from identical earlier runs are reused at no cost.
 
 ## Run it locally
 

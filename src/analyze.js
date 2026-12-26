@@ -15,7 +15,7 @@ async function loadVision() {
   });
 }
 
-function ready(video, event, signal) {
+export function ready(video, event, signal) {
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(() => fail(), 10000);
     function finish() {
@@ -56,7 +56,9 @@ export async function analyze(url, signal, onProgress) {
     const { duration, videoWidth: w, videoHeight: h } = video;
     if (!w || !h || !Number.isFinite(duration) || duration <= 0)
       throw new Error("This file has no playable video track or duration.");
-    const count = Math.min(60, Math.max(12, Math.ceil(duration * 4)));
+    // Four frames a second for short spots, two for longer videos. Wider gaps
+    // make every sample look like a new scene.
+    const count = Math.min(240, Math.max(12, Math.ceil(duration * (duration <= 15 ? 4 : 2))));
     canvas.width = Math.round(224 * Math.min(1, w / h)) || 1;
     canvas.height = Math.round(224 * Math.min(1, h / w)) || 1;
     onProgress({ duration, w, h, stage: "Loading vision model", progress: 2 });
@@ -102,6 +104,7 @@ export async function analyze(url, signal, onProgress) {
     const result = review(frames, duration);
     return {
       ...result,
+      step: duration / count,
       duration,
       w,
       h,

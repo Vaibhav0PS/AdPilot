@@ -1027,3 +1027,62 @@ form input {
     transition: none !important;
   }
 }
+
+.sends {
+  color: #7d8281;
+  font-size: 11px;
+  margin: 6px 0 10px;
+}
+#ai {
+  font-size: 13px;
+  line-height: 1.55;
+  padding: 14px 0 6px;
+}
+#ai h3 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 16px 0 8px;
+}
+#ai .primary {
+  margin-top: 12px;
+}
+.aiChecks {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  display: grid;
+  gap: 8px;
+}
+.aiChecks li {
+  padding-left: 11px;
+  box-shadow: inset 2px 0 var(--lime);
+}
+.aiChecks li.tip {
+  box-shadow: inset 2px 0 #f6bd76;
+}
+#ai .stamp {
+  display: inline-flex;
+  font-size: 11px;
+  padding: 1px 7px;
+  margin-left: 4px;
+  border-radius: 6px;
+  background: #2a2c2d;
+}
+.aiMoney {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #cefb6814;
+  border: 1px solid #cefb6855;
+}
+.aiNote {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 10px;
+}
+.aiError {
+  color: #ff9d88;
+  margin-bottom: 8px;
+}

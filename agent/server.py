@@ -30,6 +30,7 @@ import media  # noqa: E402
 import metrics  # noqa: E402
 from models import to_jsonable  # noqa: E402
 from repository import Repository  # noqa: E402
+import video_review  # noqa: E402
 
 ROOT = AGENT_DIR.parent
 DIST = ROOT / "dist"
@@ -291,8 +292,34 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.send_error(404, "Run npm run build, or use npm run dev")
 
+    def review_video(self):
+        """Nova watches frames of a video the visitor chose."""
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+            if not 0 < length <= 1_600_000:
+                raise ValueError("request body size")
+            duration, frames = video_review.parse_request(json.loads(self.rfile.read(length)))
+        except (ValueError, TypeError, KeyError, AttributeError) as exc:
+            self.send_json({"error": str(exc)}, 400)
+            return
+        try:
+            if LIMIT_TABLE and calls_today() >= DAILY_CALLS:
+                self.send_json({"error": "Today's model limit for this public demo is used up."}, 429)
+                return
+            if LIMIT_TABLE:
+                calls_today(1)
+            self.send_json(video_review.watch(duration, frames))
+        except Exception as exc:  # expired sign-in, throttling, unreadable reply
+            sys.excepthook(type(exc), exc, exc.__traceback__)
+            hint = "" if PUBLIC else " " + llm_status()["hint"]
+            self.send_json({"error": "Nova could not review this video just now." + hint}, 502)
+
     def do_POST(self):
         if not self.local_only():
+            return
+        if urlparse(self.path).path == "/api/review-video" and (
+                self.headers.get("Content-Type") or "").startswith("application/json"):
+            self.review_video()
             return
         # A JSON content type cannot be sent cross-site without a preflight this server never grants.
         if urlparse(self.path).path != "/api/run" or not (self.headers.get("Content-Type") or "").startswith(

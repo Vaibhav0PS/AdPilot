@@ -2,6 +2,7 @@ import "@fontsource-variable/inter";
 import "./style.css";
 import { analyze } from "./analyze.js";
 import { campaignAgent } from "./agent.js";
+import { watchVideo, renderReview } from "./aiReview.js";
 import {
   createIcons,
   PanelsTopLeft,
@@ -215,14 +216,57 @@ function timeline(data) {
   });
   update();
 }
-function tab(plan) {
-  $("insights").setAttribute("aria-pressed", !plan);
+function tab(plan, ai = false) {
+  $("insights").setAttribute("aria-pressed", !plan && !ai);
   $("plan").setAttribute("aria-pressed", plan);
-  $("points").hidden = plan;
+  $("aiTab").setAttribute("aria-pressed", ai);
+  $("points").hidden = plan || ai;
   $("experiment").hidden = !plan;
+  $("ai").hidden = !ai;
+  // The tab has its own button, so the shortcut below would repeat it.
+  $("askAiButton").hidden = $("sends").hidden = ai;
 }
 $("plan").onclick = () => tab(true);
 $("insights").onclick = () => tab(false);
+$("aiTab").onclick = () => {
+  tab(false, true);
+  showAi();
+};
+
+// One AI review per clip, kept with the clip so switching back costs nothing.
+function showAi() {
+  const item = current;
+  if (item.ai) {
+    $("ai").innerHTML = renderReview(item.ai, clock);
+  } else if (item.aiPending) {
+    $("ai").innerHTML = '<p class="aiNote">Nova is watching the video…</p>';
+  } else {
+    $("ai").innerHTML =
+      (item.aiError ? `<p class="aiError"></p>` : "") +
+      '<p class="aiNote">Nova looks at 12 still frames and says what the ad shows, when the product appears and what to fix.</p>' +
+      '<button class="primary" id="watch">Watch this video</button>';
+    if (item.aiError) $("ai").querySelector(".aiError").textContent = item.aiError;
+    $("watch").onclick = () => askAi();
+  }
+  for (const el of $("ai").querySelectorAll("[data-t]"))
+    el.onclick = () => jump(+el.dataset.t);
+}
+async function askAi() {
+  const item = current;
+  tab(false, true);
+  if (!item.ai && !item.aiPending) {
+    item.aiPending = true;
+    item.aiError = "";
+    showAi();
+    try {
+      item.ai = await watchVideo(item.url, new AbortController().signal);
+    } catch (error) {
+      item.aiError = error.message;
+    }
+    item.aiPending = false;
+  }
+  if (current === item) showAi();
+}
 function show(data) {
   meta(data);
   timeline(data);
@@ -285,9 +329,11 @@ function show(data) {
           $("player").scrollIntoView({ block: "center", behavior: "smooth" });
       }),
   );
-  $("model").textContent = data.usingVision
-    ? "MobileNet V2 · Analyzed on this device"
-    : "Motion-only review · Vision model unavailable";
+  $("model").textContent =
+    (data.usingVision
+      ? "MobileNet V2 · Analyzed on this device"
+      : "Motion-only review · Vision model unavailable") +
+    (data.step > 0.3 ? " · Long video: quick cuts can be missed" : "");
   tab(false);
   draw();
 }
@@ -352,7 +398,7 @@ $("modal").onclick = (e) => {
 $("about").onclick = () =>
   openModal(
     "How AdPilot reviews a video",
-    "<p>Upload or drop a browser-playable video. AdPilot samples up to 60 frames locally. A MobileNet V2 vision model compares visual features to spot scene changes alongside pixel differences.</p>" +
+    "<p>Upload or drop a browser-playable video. AdPilot samples two to four frames a second on your device. A MobileNet V2 vision model compares visual features to spot scene changes alongside pixel differences.</p>" +
       "<p>The score combines opening movement and brightness (40%), contrast (30%) and pacing (30%). These are editing cues, not sales forecasts. Audio, words and marketing claims aren’t evaluated.</p>" +
       "<p>Click an insight to seek to its frame. Drag the timeline to scrub, use Space to play and the arrow keys to step one second. Switch to A/B test plan for a proposed experiment.</p>",
   );
@@ -361,7 +407,7 @@ $("help").onclick = () =>
     "What is AdPilot?",
     "<p>Marketing teams run several versions of an ad, then have to decide which one gets the rest of the money. The cheapest one is not always allowed: it may bring too many returns, or break a rule about what the video shows.</p>" +
       "<p><b>Agent</b> reads the sales reports and the client’s rules, watches each video and splits the budget. It says why it refused each ad and keeps back money it cannot justify.</p>" +
-      "<p><b>Video review</b> scores any clip you upload, on your own device. <b>Library</b> holds the clips.</p>" +
+      "<p><b>Video review</b> scores any clip you upload, on your own device. Press <b>Have the AI watch this video</b> and Nova reviews 12 still frames of it. <b>Library</b> holds the clips.</p>" +
       "<p>Amazon Nova 2 Lite reads and watches. Python does the arithmetic and makes the decision.</p>",
   );
 $("rename").onclick = () => {
@@ -536,6 +582,7 @@ async function select(item) {
   $("name").textContent = item.name;
   $("export").disabled = true;
   $("report").hidden = true;
+  $("ai").innerHTML = "";
   $("progress").hidden = false;
   $("progress").querySelector("span").textContent = "Reading video";
   $("progress").querySelector("progress").value = 0;
@@ -618,8 +665,11 @@ const connectAgent = campaignAgent({
     select(item);
   },
 });
-$("agentTab").onclick = $("home").onclick = $("toAgent").onclick = () =>
-  navigate(false, true);
+$("agentTab").onclick = $("home").onclick = () => navigate(false, true);
+$("askAiButton").onclick = () => {
+  askAi();
+  $("ai").scrollIntoView({ block: "nearest", behavior: "smooth" });
+};
 draw();
 select(sample);
 navigate(false, true);

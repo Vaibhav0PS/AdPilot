@@ -214,15 +214,18 @@
               </div>
               <div class="tabs">
                 <button id="insights" aria-pressed="true">Insights</button
-                ><button id="plan" aria-pressed="false">A/B test plan</button>
+                ><button id="plan" aria-pressed="false">A/B test plan</button
+                ><button id="aiTab" aria-pressed="false">AI review</button>
               </div>
               <div id="points"></div>
               <div id="experiment" hidden></div>
-              <button id="toAgent">
-                <i data-lucide="bot"></i>Ask the agent to budget this<i
+              <div id="ai" aria-live="polite" hidden></div>
+              <button id="askAiButton">
+                <i data-lucide="bot"></i>Have the AI watch this video<i
                   data-lucide="arrow-up-right"
                 ></i>
               </button>
+              <p class="sends" id="sends">Sends 12 still frames to Amazon Nova. Nothing is sent until you press it.</p>
               <div class="status">
                 <i data-lucide="cpu"></i><span id="model"></span>
               </div>
