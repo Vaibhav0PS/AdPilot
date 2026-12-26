@@ -2,7 +2,7 @@
 
 ## Hackathon presentation · 3K at 60 fps
 
-Open **AdPilot3K** in Remotion Studio. The 2:42 presentation has 9,720 frames at 2880 × 1620. The footage, browser captures, faster narration, music and English captions are included in this directory.
+[Watch the 3K MP4](https://github.com/Vaibhav0PS/AdPilot/raw/refs/heads/main/demo/AdPilot-3K60.mp4) or open **AdPilot3K** in Remotion Studio. The 2:42 presentation has 9,720 frames at 2880 × 1620. The footage, browser captures, faster narration, music and English captions are included in this directory.
 
 | Start | Section |
 | --- | --- |
@@ -20,8 +20,8 @@ Open **AdPilot3K** in Remotion Studio. The 2:42 presentation has 9,720 frames at
 Run `npm ci` and `npm run dev` in this directory. Edit `src/Presentation.tsx` and check the project with `npm run lint`. The earlier cuts remain editable as **HackathonPitch** and **AdPilot**.
 
 ```sh
-npx remotion render AdPilot3K out/AdPilot3K.mp4 --crf=18 --jpeg-quality=95
-ffmpeg -i out/AdPilot3K.mp4 -i AdPilot-3K.en.srt -map 0:v -map 0:a -map 1:s -c copy -c:s mov_text -metadata:s:s:0 language=eng -disposition:s:0 0 -movflags +faststart AdPilot-3K60.mp4
+npx remotion render AdPilot3K out/AdPilot3K.mp4 --crf=20 --jpeg-quality=95 --x264-preset=veryfast
+ffmpeg -i out/AdPilot3K.mp4 -i AdPilot-3K.en.srt -map 0:v -map 0:a -map 1:s -c copy -c:s mov_text -metadata:s:s:0 language=eng -disposition:s:0 0 -movflags +faststart out/AdPilot-3K60.mp4
 ```
 
 The animation uses high-resolution captures from the working browser app. The pointer, drag gesture, framing and callouts are animated. The campaign values are calculated by the planner from fictional reports. The product animation was rendered separately at 3K and 60 fps for this cut. The app uses a lighter 720p source file for analysis. The voiceover and original music were generated with OpenAI Sound and edited locally. [English subtitles](AdPilot-3K.en.srt) are available separately.

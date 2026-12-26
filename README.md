@@ -4,7 +4,7 @@ A marketing team has ₹1 lakh left for launch. The ad with the most clicks also
 
 AdPilot reviews the video in the browser, points to an exact moment and proposes a controlled test. Its campaign planner checks the evidence available on the decision date, allocates the remaining budget and explains what it held back. Change the brief to see the decision change.
 
-[Presentation source and chapters](demo/README.md) · [English subtitles](demo/AdPilot-3K.en.srt) · [Original studio walkthrough (0:48)](https://github.com/Vaibhav0PS/AdPilot/raw/refs/heads/main/demo/AdPilot.mp4)
+**[Watch the 2:42 presentation in 3K at 60 fps](https://github.com/Vaibhav0PS/AdPilot/raw/refs/heads/main/demo/AdPilot-3K60.mp4)** · [English subtitles](demo/AdPilot-3K.en.srt) · [Chapters and source](demo/README.md)
 
 ![AdPilot showing the Sola ad, scene timeline and timestamped findings](demo/public/studio60.png)
 

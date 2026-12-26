@@ -549,7 +549,7 @@ const Comparison = () => {
                   />
                 </Sequence>
               )}
-              {time >= seconds && (
+              {time >= seconds && f < 384 && (
                 <AbsoluteFill
                   style={{
                     justifyContent: "center",
