@@ -2,6 +2,8 @@
 
 A video creative review studio. Pick a clip and inspect the moments worth testing before paying for an ad placement.
 
+[Watch or download the 48-second walkthrough](https://github.com/Vaibhav0PS/AdPilot/raw/refs/heads/main/demo/AdPilot.mp4)
+
 ![AdPilot showing the Sola ad, scene timeline and timestamped findings](demo/public/review.png)
 
 **In the sample**, the shop button appears with just 1.25 seconds left. Open **A/B test plan → Compare endings** to preview the original beside a two-second hold. The preview changes playback only. It leaves your video untouched.

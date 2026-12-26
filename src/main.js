@@ -1,283 +1,498 @@
-import '@fontsource-variable/inter'
-import './style.css'
-import {analyze} from './analyze.js'
+import "@fontsource-variable/inter";
+import "./style.css";
+import { analyze } from "./analyze.js";
 import {
-  createIcons, PanelsTopLeft, FolderClosed, CircleHelp, Upload, Pencil, Download, Play, Pause,
-  VolumeX, Volume2, Maximize, Film, SkipBack, SkipForward, ScanLine, Info, Cpu, X, ArrowUpRight,
-  Check, Lightbulb, ChevronRight, ArrowRight, FileVideo, Trash2, TriangleAlert, FlaskConical
-} from 'lucide'
-const icons={PanelsTopLeft,FolderClosed,CircleHelp,Upload,Pencil,Download,Play,Pause,VolumeX,Volume2,Maximize,
-  Film,SkipBack,SkipForward,ScanLine,Info,Cpu,X,ArrowUpRight,Check,Lightbulb,ChevronRight,ArrowRight,FileVideo,Trash2,TriangleAlert,FlaskConical}
-const draw=()=>createIcons({icons})
-const $=id=>document.getElementById(id)
-const video=$('video')
-const sample={name:'Sola — Citrus Rush',url:'./sola.mp4',format:'MP4',poster:'./sola.jpg'}
-const library=[sample]
-let current, controller, raf, dragging=false
-const two=n=>String(n).padStart(2,'0')
-function clock(t,detail=false) {
-  t=Number.isFinite(t)?Math.max(0,t):0
-  const fraction=Math.floor(t*100)%100
-  return two(Math.floor(t/60))+':'+two(Math.floor(t%60))+(detail&&fraction?'.'+two(fraction):'')
+  createIcons,
+  PanelsTopLeft,
+  FolderClosed,
+  CircleHelp,
+  Upload,
+  Pencil,
+  Download,
+  Play,
+  Pause,
+  VolumeX,
+  Volume2,
+  Maximize,
+  Film,
+  SkipBack,
+  SkipForward,
+  ScanLine,
+  Info,
+  Cpu,
+  X,
+  ArrowUpRight,
+  Check,
+  Lightbulb,
+} from "lucide";
+const icons = {
+  PanelsTopLeft,
+  FolderClosed,
+  CircleHelp,
+  Upload,
+  Pencil,
+  Download,
+  Play,
+  Pause,
+  VolumeX,
+  Volume2,
+  Maximize,
+  Film,
+  SkipBack,
+  SkipForward,
+  ScanLine,
+  Info,
+  Cpu,
+  X,
+  ArrowUpRight,
+  Check,
+  Lightbulb,
+};
+const draw = () => createIcons({ icons });
+const $ = (id) => document.getElementById(id);
+const video = $("video");
+const sample = {
+  name: "Sola — Citrus Rush",
+  url: "./sola.mp4",
+  format: "MP4",
+  poster: "./sola.jpg",
+};
+const library = [sample];
+let current,
+  controller,
+  raf,
+  dragging = false;
+const two = (n) => String(n).padStart(2, "0");
+function clock(t, detail = false) {
+  t = Number.isFinite(t) ? Math.max(0, t) : 0;
+  const fraction = Math.floor(t * 100) % 100;
+  return (
+    two(Math.floor(t / 60)) +
+    ":" +
+    two(Math.floor(t % 60)) +
+    (detail && fraction ? "." + two(fraction) : "")
+  );
 }
-const duration=()=>Number.isFinite(video.duration)?video.duration:current?.data?.duration||0
+const duration = () =>
+  Number.isFinite(video.duration)
+    ? video.duration
+    : current?.data?.duration || 0;
 function update() {
-  const t=video.currentTime, percent=100*t/(duration()||1)
-  $('time').textContent=clock(t)
-  $('seek').value=t
-  $('elapsed').style.width=percent+'%'
-  $('playhead').style.left=percent+'%'
-  const shot=current?.data?.shots.findLastIndex(s=>s.t<=t+.001)
-  for (const el of $('strip').children) el.classList.toggle('active',String(shot)===el.dataset.index)
+  const t = video.currentTime,
+    percent = (100 * t) / (duration() || 1);
+  $("time").textContent = clock(t);
+  $("seek").value = t;
+  $("elapsed").style.width = percent + "%";
+  $("playhead").style.left = percent + "%";
+  const shot = current?.data?.shots.findLastIndex((s) => s.t <= t + 0.001);
+  for (const el of $("strip").children)
+    el.classList.toggle("active", String(shot) === el.dataset.index);
 }
-function loop(){update();if(!video.paused) raf=requestAnimationFrame(loop)}
-function jump(t,stop=true) {
-  if(stop) video.pause()
-  if(video.readyState) video.currentTime=Math.max(0,Math.min(t,duration()))
-  update()
+function loop() {
+  update();
+  if (!video.paused) raf = requestAnimationFrame(loop);
 }
-function syncPlay(){
-  $('player').classList.toggle('playing',!video.paused)
-  $('play').setAttribute('aria-label',video.paused?'Play':'Pause')
-  cancelAnimationFrame(raf)
-  loop()
+function jump(t, stop = true) {
+  if (stop) video.pause();
+  if (video.readyState)
+    video.currentTime = Math.max(0, Math.min(t, duration()));
+  update();
 }
-video.onplay=video.onpause=syncPlay
-video.onseeked=video.ontimeupdate=update
-function toggle(){if(video.paused)video.play().catch(()=>{});else video.pause()}
-$('play').onclick=$('center').onclick=video.onclick=toggle
-$('sound').onclick=()=>{
-  video.muted=!video.muted
-  $('sound').classList.toggle('audible',!video.muted)
-  $('sound').setAttribute('aria-label',video.muted?'Unmute':'Mute')
+function syncPlay() {
+  $("player").classList.toggle("playing", !video.paused);
+  $("play").setAttribute("aria-label", video.paused ? "Play" : "Pause");
+  cancelAnimationFrame(raf);
+  loop();
 }
-$('speed').onclick=()=>{
-  const rates=[1,1.25,1.5,2,.5]
-  video.playbackRate=rates[(rates.indexOf(video.playbackRate)+1)%rates.length]
-  $('speed').textContent=video.playbackRate+'×'
+video.onplay = video.onpause = syncPlay;
+video.onseeked = video.ontimeupdate = update;
+function toggle() {
+  if (video.paused) video.play().catch(() => {});
+  else video.pause();
 }
-$('full').onclick=async()=>{
-  if(document.fullscreenElement)await document.exitFullscreen()
-  else if($('player').requestFullscreen)await $('player').requestFullscreen()
-  else video.webkitEnterFullscreen?.()
+$("play").onclick = $("center").onclick = video.onclick = toggle;
+$("sound").onclick = () => {
+  video.muted = !video.muted;
+  $("sound").classList.toggle("audible", !video.muted);
+  $("sound").setAttribute("aria-label", video.muted ? "Unmute" : "Mute");
+};
+$("speed").onclick = () => {
+  const rates = [1, 1.25, 1.5, 2, 0.5];
+  video.playbackRate =
+    rates[(rates.indexOf(video.playbackRate) + 1) % rates.length];
+  $("speed").textContent = video.playbackRate + "×";
+};
+$("full").onclick = async () => {
+  if (document.fullscreenElement) await document.exitFullscreen();
+  else if ($("player").requestFullscreen) await $("player").requestFullscreen();
+  else video.webkitEnterFullscreen?.();
+};
+$("seek").oninput = (e) => jump(Number(e.target.value), false);
+$("prev").onclick = () =>
+  jump(
+    current.data?.shots.findLast((s) => s.t < video.currentTime - 0.1)?.t ?? 0,
+  );
+$("next").onclick = () =>
+  jump(current.data?.shots.find((s) => s.t > video.currentTime + 0.05)?.t ?? 0);
+document.addEventListener("keydown", (e) => {
+  if ($("modal").open || $("desk").hidden || e.target.closest("button,input"))
+    return;
+  if (e.code === "Space") {
+    e.preventDefault();
+    toggle();
+  }
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+    e.preventDefault();
+    jump(video.currentTime + (e.key === "ArrowRight" ? 1 : -1));
+  }
+});
+const scrub = $("scrub");
+function scrubAt(e) {
+  const rect = scrub.getBoundingClientRect();
+  jump(((e.clientX - rect.left) / rect.width) * duration());
 }
-$('seek').oninput=e=>jump(Number(e.target.value),false)
-$('prev').onclick=()=>jump(current.data?.shots.findLast(s=>s.t<video.currentTime-.1)?.t??0)
-$('next').onclick=()=>jump(current.data?.shots.find(s=>s.t>video.currentTime+.05)?.t??0)
-document.addEventListener('keydown',e=>{
-  if($('modal').open || $('desk').hidden || e.target.closest('button,input')) return
-  if(e.code==='Space'){e.preventDefault();toggle()}
-  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();jump(video.currentTime+(e.key==='ArrowRight'?1:-1))}
-})
-const scrub=$('scrub')
-function scrubAt(e){
-  const rect=scrub.getBoundingClientRect()
-  jump((e.clientX-rect.left)/rect.width*duration())
+scrub.onpointerdown = (e) => {
+  dragging = true;
+  scrub.setPointerCapture(e.pointerId);
+  scrubAt(e);
+};
+scrub.onpointermove = (e) => {
+  if (dragging) scrubAt(e);
+};
+scrub.onlostpointercapture = () => {
+  dragging = false;
+};
+function meta({ duration, w, h }) {
+  $("meta").textContent = [
+    current.format,
+    w + " × " + h,
+    clock(duration),
+    current === sample ? "Sample video" : "Local video",
+  ].join("   ·   ");
+  $("seek").max = duration;
+  $("total").textContent = clock(duration);
+  $("ruler").innerHTML = Array.from(
+    { length: 7 },
+    (_, i) => "<span>" + clock((i * duration) / 6, duration < 6) + "</span>",
+  ).join("");
 }
-scrub.onpointerdown=e=>{dragging=true;scrub.setPointerCapture(e.pointerId);scrubAt(e)}
-scrub.onpointermove=e=>{if(dragging)scrubAt(e)}
-scrub.onlostpointercapture=()=>{dragging=false}
-function meta({duration,w,h}){
-  $('meta').textContent=[current.format, w+' × '+h, clock(duration), current===sample?'Sample video':'Local video'].join('   ·   ')
-  $('seek').max=duration
-  $('total').textContent=clock(duration)
-  $('ruler').innerHTML=Array.from({length:7},(_,i)=>'<span>'+clock(i*duration/6,duration<6)+'</span>').join('')
-}
-function timeline(data){
-  $('strip').replaceChildren()
-  $('scenes').textContent=data.shots.length+(data.shots.length===1?' scene':' scenes')
-  data.shots.forEach(({t,length},index)=>{
-    const scene=document.createElement('div')
-    scene.dataset.index=index
-    scene.style.flexGrow=length
-    const count=Math.ceil(10*length/data.duration)
-    for(let i=0;i<count;i++){
-      const img=new Image()
-      img.src=data.frames.findLast(f=>f.t<=t+i*length/count+.001).img
-      img.alt=''
-      scene.append(img)
+function timeline(data) {
+  $("strip").replaceChildren();
+  $("scenes").textContent =
+    data.shots.length + (data.shots.length === 1 ? " scene" : " scenes");
+  data.shots.forEach(({ t, length }, index) => {
+    const scene = document.createElement("div");
+    scene.dataset.index = index;
+    scene.style.flexGrow = length;
+    const count = Math.ceil((10 * length) / data.duration);
+    for (let i = 0; i < count; i++) {
+      const img = new Image();
+      img.src = data.frames.findLast(
+        (f) => f.t <= t + (i * length) / count + 0.001,
+      ).img;
+      img.alt = "";
+      scene.append(img);
     }
-    $('strip').append(scene)
-  })
-  update()
+    $("strip").append(scene);
+  });
+  update();
 }
-function tab(plan){
-  $('insights').setAttribute('aria-pressed',!plan)
-  $('plan').setAttribute('aria-pressed',plan)
-  $('points').hidden=plan
-  $('experiment').hidden=!plan
+function tab(plan) {
+  $("insights").setAttribute("aria-pressed", !plan);
+  $("plan").setAttribute("aria-pressed", plan);
+  $("points").hidden = plan;
+  $("experiment").hidden = !plan;
 }
-$('plan').onclick=()=>tab(true)
-$('insights').onclick=()=>tab(false)
-function show(data){
-  meta(data)
-  timeline(data)
-  $('progress').hidden=true
-  $('report').hidden=false
-  $('export').disabled=false
-  $('score').textContent=data.score
-  $('arc').style.strokeDasharray=data.score+' 100'
-  $('bars').innerHTML=Object.entries(data.metrics).map(([name,n])=>
-    '<div><span>'+name+'</span><div class="meter"><b style="width:'+n+'%"></b></div><strong>'+n+'</strong></div>').join('')
-  $('points').innerHTML=data.insights.map(({title,text,t,good})=>
-    '<button class="point '+(good?'good':'tip')+'" data-t="'+t+'"><span class="dot"><i data-lucide="'+(good?'check':'lightbulb')+'"></i></span>'+
-    '<span class="text"><strong>'+title+'</strong><span>'+text+'</span></span><span class="stamp"><i data-lucide="play" class="fill"></i>'+clock(t,true)+'</span></button>').join('')
-  const test=data.experiment
-  $('experiment').innerHTML='<h3>Test a single change</h3><p><b>A</b>Keep the current edit as your control.</p><p><b>B</b>'+test.edit+
-    '</p><p>Split traffic evenly. Keep placement, audience and budget fixed. Compare <strong>'+test.metric.toLowerCase()+
-    '</strong> and check that cost per order doesn’t rise.</p>'+(test.extend?'<button class="primary" id="compare"><i data-lucide="panels-top-left"></i>Compare endings</button>':'<button class="outline" data-t="'+test.t+'"><i data-lucide="play" class="fill"></i>Inspect at '+clock(test.t,true)+'</button>')
-  if (test.extend) $('compare').onclick=()=>compareEndings(test.t)
-  document.querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>{
-    jump(+el.dataset.t)
-    if(innerWidth<=900)$('player').scrollIntoView({block:'center',behavior:'smooth'})
-  })
-  $('model').textContent=data.usingVision?'MobileNet V2 · Analyzed on this device':'Motion-only review · Vision model unavailable'
-  tab(false)
-  draw()
+$("plan").onclick = () => tab(true);
+$("insights").onclick = () => tab(false);
+function show(data) {
+  meta(data);
+  timeline(data);
+  $("progress").hidden = true;
+  $("report").hidden = false;
+  $("export").disabled = false;
+  $("score").textContent = data.score;
+  $("arc").style.strokeDasharray = data.score + " 100";
+  $("bars").innerHTML = Object.entries(data.metrics)
+    .map(
+      ([name, n]) =>
+        "<div><span>" +
+        name +
+        '</span><div class="meter"><b style="width:' +
+        n +
+        '%"></b></div><strong>' +
+        n +
+        "</strong></div>",
+    )
+    .join("");
+  $("points").innerHTML = data.insights
+    .map(
+      ({ title, text, t, good }) =>
+        '<button class="point ' +
+        (good ? "good" : "tip") +
+        '" data-t="' +
+        t +
+        '"><span class="dot"><i data-lucide="' +
+        (good ? "check" : "lightbulb") +
+        '"></i></span>' +
+        '<span class="text"><strong>' +
+        title +
+        "</strong><span>" +
+        text +
+        '</span></span><span class="stamp"><i data-lucide="play" class="fill"></i>' +
+        clock(t, true) +
+        "</span></button>",
+    )
+    .join("");
+  const test = data.experiment;
+  $("experiment").innerHTML =
+    "<h3>Test a single change</h3><p><b>A</b>Keep the current edit as your control.</p><p><b>B</b>" +
+    test.edit +
+    "</p><p>Split traffic evenly. Keep placement, audience and budget fixed. Compare <strong>" +
+    test.metric.toLowerCase() +
+    "</strong> and check that cost per order doesn’t rise.</p>" +
+    (test.extend
+      ? '<button class="primary" id="compare"><i data-lucide="panels-top-left"></i>Compare endings</button>'
+      : '<button class="outline" data-t="' +
+        test.t +
+        '"><i data-lucide="play" class="fill"></i>Inspect at ' +
+        clock(test.t, true) +
+        "</button>");
+  if (test.extend) $("compare").onclick = () => compareEndings(test.t);
+  document.querySelectorAll("[data-t]").forEach(
+    (el) =>
+      (el.onclick = () => {
+        jump(+el.dataset.t);
+        if (innerWidth <= 900)
+          $("player").scrollIntoView({ block: "center", behavior: "smooth" });
+      }),
+  );
+  $("model").textContent = data.usingVision
+    ? "MobileNet V2 · Analyzed on this device"
+    : "Motion-only review · Vision model unavailable";
+  tab(false);
+  draw();
 }
-function openModal(title,body) {
-  $('modalTitle').textContent=title
-  $('body').innerHTML=body
-  video.pause()
-  $('modal').showModal()
+function openModal(title, body) {
+  $("modalTitle").textContent = title;
+  $("body").innerHTML = body;
+  video.pause();
+  $("modal").showModal();
 }
-let previewFrame
-function compareEndings(start){
-  const hold=duration()-start
-  $('modal').classList.add('wide')
-  openModal('Compare endings',
-    '<div class="comparison"><div><strong>A · Original · '+Number(hold.toFixed(2))+'s</strong><video muted playsinline></video></div>'+
-    '<div><strong>B · Extended · 2s</strong><video muted playsinline></video></div></div>'+
-    '<p>Both cuts start together. B freezes the last frame to give the closing shot two full seconds.</p>'+
-    '<button class="primary" id="again">Replay comparison</button>')
-  const clips=Array.from($('body').querySelectorAll('video'))
-  function replay(){
-    cancelAnimationFrame(previewFrame)
-    for(const v of clips){
-      v.style.opacity=1
-      v.currentTime=Math.max(0,start-1)
-      v.play().catch(()=>{})
+let previewFrame;
+function compareEndings(start) {
+  const hold = duration() - start;
+  $("modal").classList.add("wide");
+  openModal(
+    "Compare endings",
+    '<div class="comparison"><div><strong>A · Original · ' +
+      Number(hold.toFixed(2)) +
+      "s</strong><video muted playsinline></video></div>" +
+      "<div><strong>B · Extended · 2s</strong><video muted playsinline></video></div></div>" +
+      "<p>Both cuts start together. B freezes the last frame to give the closing shot two full seconds.</p>" +
+      '<button class="primary" id="again">Replay comparison</button>',
+  );
+  const clips = Array.from($("body").querySelectorAll("video"));
+  function replay() {
+    cancelAnimationFrame(previewFrame);
+    for (const v of clips) {
+      v.style.opacity = 1;
+      v.currentTime = Math.max(0, start - 1);
+      v.play().catch(() => {});
     }
-    let finish
-    function tick(now){
-      if(clips[0].ended){
-        finish??=now
-        clips[0].style.opacity=0
-        if(now-finish>=(2-hold)*1000){clips[1].style.opacity=0;return}
+    let finish;
+    function tick(now) {
+      if (clips[0].ended) {
+        finish ??= now;
+        clips[0].style.opacity = 0;
+        if (now - finish >= (2 - hold) * 1000) {
+          // Return to both final frames after the timing comparison.
+          clips[0].style.opacity = 1;
+          return;
+        }
       }
-      previewFrame=requestAnimationFrame(tick)
+      previewFrame = requestAnimationFrame(tick);
     }
-    previewFrame=requestAnimationFrame(tick)
+    previewFrame = requestAnimationFrame(tick);
   }
-  for(const v of clips){v.src=current.url;v.muted=true}
-  $('again').onclick=replay
-  replay()
+  for (const v of clips) {
+    v.src = current.url;
+    v.muted = true;
+  }
+  $("again").onclick = replay;
+  replay();
 }
-$('modal').onclose=()=>{
-  cancelAnimationFrame(previewFrame)
-  $('modal').classList.remove('wide')
-  $('body').replaceChildren()
-}
-$('close').onclick=()=>$('modal').close()
-$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').close()}
-$('help').onclick=$('about').onclick=()=>openModal('How AdPilot reviews a video',
-  '<p>Upload or drop a browser-playable video. AdPilot samples up to 60 frames locally. A MobileNet V2 vision model compares visual features to spot scene changes alongside pixel differences.</p>'+
-  '<p>The score combines opening movement and brightness (40%), contrast (30%) and pacing (30%). These are editing cues, not sales forecasts. Audio, words and marketing claims aren’t evaluated.</p>'+
-  '<p>Click an insight to seek to its frame. Drag the timeline to scrub, use Space to play and the arrow keys to step one second. Switch to A/B test plan for a proposed experiment.</p>')
-$('rename').onclick=()=>{
-  openModal('Rename video','<form><input aria-label="Video title" required maxlength="80"><button class="primary">Save</button></form>')
-  const input=$('body').querySelector('input')
-  input.value=current.name;input.select()
-  input.form.onsubmit=e=>{e.preventDefault();if(input.value.trim())current.name=$('name').textContent=input.value.trim();$('modal').close()}
-}
-$('export').onclick=()=>{
-  if(!current.data)return
-  const {score,metrics,insights,experiment,usingVision} = current.data
-  const text=['AdPilot / '+current.name,$('meta').textContent,usingVision?'MobileNet V2 + motion':'Motion only','Visual score: '+score+'/100',
-    ...Object.entries(metrics).map(([key,value])=>key+': '+value),'',
-    ...insights.map(x=>clock(x.t,true)+'   '+x.title+'\n'+x.text+'\n'),
-    'A/B test plan','A: Keep the current edit.','B: '+experiment.edit,'Compare '+experiment.metric.toLowerCase()+' at equal spend and audience, holding placement fixed. Check cost per order.',
-    '', 'Frame-based editing suggestions only. No performance data measured.'].join('\n')
-  const link=document.createElement('a')
-  link.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}))
-  link.download='AdPilot - '+current.name+'.txt'
-  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
-}
-function navigate(shelf){
-  $('desk').hidden=shelf
-  $('shelf').hidden=!shelf
-  $('studio').setAttribute('aria-current',shelf?'false':'page')
-  $('library').setAttribute('aria-current',shelf?'page':'false')
-  if(shelf){video.pause();cards()}
-}
-function cards(){
-  $('cards').replaceChildren()
-  for(const item of library){
-    const el=document.createElement('button')
-    el.innerHTML='<img alt=""><strong></strong><span></span>'
-    el.querySelector('img').src=item.data?.frames[0].img||item.poster||'./mark.svg'
-    el.querySelector('strong').textContent=item.name
-    el.querySelector('span').textContent=item.data?clock(item.data.duration)+' · Score '+item.data.score:'Open video'
-    el.onclick=()=>select(item)
-    $('cards').append(el)
+$("modal").onclose = () => {
+  cancelAnimationFrame(previewFrame);
+  $("modal").classList.remove("wide");
+  $("body").replaceChildren();
+};
+$("close").onclick = () => $("modal").close();
+$("modal").onclick = (e) => {
+  if (e.target === $("modal")) $("modal").close();
+};
+$("help").onclick = $("about").onclick = () =>
+  openModal(
+    "How AdPilot reviews a video",
+    "<p>Upload or drop a browser-playable video. AdPilot samples up to 60 frames locally. A MobileNet V2 vision model compares visual features to spot scene changes alongside pixel differences.</p>" +
+      "<p>The score combines opening movement and brightness (40%), contrast (30%) and pacing (30%). These are editing cues, not sales forecasts. Audio, words and marketing claims aren’t evaluated.</p>" +
+      "<p>Click an insight to seek to its frame. Drag the timeline to scrub, use Space to play and the arrow keys to step one second. Switch to A/B test plan for a proposed experiment.</p>",
+  );
+$("rename").onclick = () => {
+  openModal(
+    "Rename video",
+    '<form><input aria-label="Video title" required maxlength="80"><button class="primary">Save</button></form>',
+  );
+  const input = $("body").querySelector("input");
+  input.value = current.name;
+  input.select();
+  input.form.onsubmit = (e) => {
+    e.preventDefault();
+    if (input.value.trim())
+      current.name = $("name").textContent = input.value.trim();
+    $("modal").close();
+  };
+};
+$("export").onclick = () => {
+  if (!current.data) return;
+  const { score, metrics, insights, experiment, usingVision } = current.data;
+  const text = [
+    "AdPilot / " + current.name,
+    $("meta").textContent,
+    usingVision ? "MobileNet V2 + motion" : "Motion only",
+    "Visual score: " + score + "/100",
+    ...Object.entries(metrics).map(([key, value]) => key + ": " + value),
+    "",
+    ...insights.map(
+      (x) => clock(x.t, true) + "   " + x.title + "\n" + x.text + "\n",
+    ),
+    "A/B test plan",
+    "A: Keep the current edit.",
+    "B: " + experiment.edit,
+    "Compare " +
+      experiment.metric.toLowerCase() +
+      " at equal spend and audience, holding placement fixed. Check cost per order.",
+    "",
+    "Frame-based editing suggestions only. No performance data measured.",
+  ].join("\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(
+    new Blob([text], { type: "text/plain;charset=utf-8" }),
+  );
+  link.download = "AdPilot - " + current.name + ".txt";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+};
+function navigate(shelf) {
+  $("desk").hidden = shelf;
+  $("shelf").hidden = !shelf;
+  $("studio").setAttribute("aria-current", shelf ? "false" : "page");
+  $("library").setAttribute("aria-current", shelf ? "page" : "false");
+  if (shelf) {
+    video.pause();
+    cards();
   }
 }
-$('library').onclick=()=>navigate(true)
-$('home').onclick=$('studio').onclick=()=>navigate(false)
+function cards() {
+  $("cards").replaceChildren();
+  for (const item of library) {
+    const el = document.createElement("button");
+    el.innerHTML = '<img alt=""><strong></strong><span></span>';
+    el.querySelector("img").src =
+      item.data?.frames[0].img || item.poster || "./mark.svg";
+    el.querySelector("strong").textContent = item.name;
+    el.querySelector("span").textContent = item.data
+      ? clock(item.data.duration) + " · Score " + item.data.score
+      : "Open video";
+    el.onclick = () => select(item);
+    $("cards").append(el);
+  }
+}
+$("library").onclick = () => navigate(true);
+$("home").onclick = $("studio").onclick = () => navigate(false);
 async function select(item) {
-  navigate(false)
-  controller?.abort()
-  controller=new AbortController()
-  const {signal}=controller
-  current=item
-  video.pause()
-  video.poster=item.poster||''
-  video.src=item.url
-  $('speed').textContent='1×'
-  $('name').textContent=item.name
-  $('export').disabled=true
-  $('report').hidden=true
-  $('progress').hidden=false
-  $('progress').querySelector('span').textContent='Reading video'
-  $('progress').querySelector('progress').value=0
-  $('strip').replaceChildren()
-  for(const id of ['ruler','meta','scenes','total'])$(id).textContent=''
-  update()
-  if(item.data){show(item.data);return}
+  navigate(false);
+  controller?.abort();
+  controller = new AbortController();
+  const { signal } = controller;
+  current = item;
+  video.pause();
+  video.poster = item.poster || "";
+  video.src = item.url;
+  $("speed").textContent = "1×";
+  $("name").textContent = item.name;
+  $("export").disabled = true;
+  $("report").hidden = true;
+  $("progress").hidden = false;
+  $("progress").querySelector("span").textContent = "Reading video";
+  $("progress").querySelector("progress").value = 0;
+  $("strip").replaceChildren();
+  for (const id of ["ruler", "meta", "scenes", "total"]) $(id).textContent = "";
+  update();
+  if (item.data) {
+    show(item.data);
+    return;
+  }
   try {
-    item.data=await analyze(item.url,signal,p=>{
-      if(signal.aborted)return
-      if(p.duration)meta(p)
-      $('progress').querySelector('span').textContent=p.stage+' · '+p.progress+'%'
-      $('progress').querySelector('progress').value=p.progress
-      if(p.frame && $('strip').childElementCount<11) {
-        const img=new Image();img.alt='';img.src=p.frame.img;$('strip').append(img)
+    item.data = await analyze(item.url, signal, (p) => {
+      if (signal.aborted) return;
+      if (p.duration) meta(p);
+      $("progress").querySelector("span").textContent =
+        p.stage + " · " + p.progress + "%";
+      $("progress").querySelector("progress").value = p.progress;
+      if (p.frame && $("strip").childElementCount < 11) {
+        const img = new Image();
+        img.alt = "";
+        img.src = p.frame.img;
+        $("strip").append(img);
       }
-    })
-    if(!signal.aborted){show(item.data);if(!$('shelf').hidden)cards()}
-  } catch(error){
-    if(signal.aborted)return
-    if(item!==sample){
-      library.splice(library.indexOf(item),1)
-      URL.revokeObjectURL(item.url)
-      select(sample)
-    } else {
-      $('progress').querySelector('span').textContent='Review failed. Upload another clip to retry.'
+    });
+    if (!signal.aborted) {
+      show(item.data);
+      if (!$("shelf").hidden) cards();
     }
-    openModal('Couldn’t review the video','<p></p>')
-    $('body').firstChild.textContent=error.message
+  } catch (error) {
+    if (signal.aborted) return;
+    if (item !== sample) {
+      library.splice(library.indexOf(item), 1);
+      URL.revokeObjectURL(item.url);
+      select(sample);
+    } else {
+      $("progress").querySelector("span").textContent =
+        "Review failed. Upload another clip to retry.";
+    }
+    openModal("Couldn’t review the video", "<p></p>");
+    $("body").firstChild.textContent = error.message;
   }
 }
-function upload(file){
-  if(!file)return
-  const item={name:file.name.replace(/\.[^.]+$/,'')||'Untitled',url:URL.createObjectURL(file),format:file.name.split('.').pop().slice(0,8).toUpperCase()}
-  library.push(item)
-  select(item)
+function upload(file) {
+  if (!file) return;
+  const item = {
+    name: file.name.replace(/\.[^.]+$/, "") || "Untitled",
+    url: URL.createObjectURL(file),
+    format: file.name.split(".").pop().slice(0, 8).toUpperCase(),
+  };
+  library.push(item);
+  select(item);
 }
-document.querySelector('.upload').onclick=()=>$('file').click()
-$('file').onchange=e=>{upload(e.target.files[0]);e.target.value=''}
-window.ondragover=e=>{if(e.dataTransfer.types.includes('Files')){e.preventDefault();$('drop').hidden=false}}
-window.ondragleave=e=>{if(!e.relatedTarget)$('drop').hidden=true}
-window.ondrop=e=>{e.preventDefault();$('drop').hidden=true;upload(e.dataTransfer.files[0])}
-draw()
-select(sample)
+document.querySelector(".upload").onclick = () => $("file").click();
+$("file").onchange = (e) => {
+  upload(e.target.files[0]);
+  e.target.value = "";
+};
+window.ondragover = (e) => {
+  if (e.dataTransfer.types.includes("Files")) {
+    e.preventDefault();
+    $("drop").hidden = false;
+  }
+};
+window.ondragleave = (e) => {
+  if (!e.relatedTarget) $("drop").hidden = true;
+};
+window.ondrop = (e) => {
+  e.preventDefault();
+  $("drop").hidden = true;
+  upload(e.dataTransfer.files[0]);
+};
+draw();
+select(sample);
