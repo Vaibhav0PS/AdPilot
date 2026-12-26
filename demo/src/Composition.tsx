@@ -39,7 +39,7 @@ export const MyComposition = () => (
 const lime = "#cefb68";
 const ink = "#101111";
 
-const Mark = () => (
+export const Mark = () => (
   <Interactive.Svg
     name="AdPilot symbol"
     width={98}
@@ -54,7 +54,7 @@ const Mark = () => (
   </Interactive.Svg>
 );
 
-const Pointer: React.FC<{
+export const Pointer: React.FC<{
   x: number;
   y: number;
   fromX: number;
@@ -169,11 +169,11 @@ const Question = () => {
   );
 };
 
-const Copy: React.FC<{ step: string; title: string; detail: string }> = ({
-  step,
-  title,
-  detail,
-}) => {
+export const Copy: React.FC<{
+  step: string;
+  title: string;
+  detail: string;
+}> = ({ step, title, detail }) => {
   const frame = useCurrentFrame();
   return (
     <div style={{ position: "absolute", left: 105, top: 180, width: 455 }}>
@@ -239,7 +239,7 @@ const Copy: React.FC<{ step: string; title: string; detail: string }> = ({
   );
 };
 
-const Screen: React.FC<React.PropsWithChildren> = ({ children }) => (
+export const Screen: React.FC<React.PropsWithChildren> = ({ children }) => (
   <div
     style={{
       position: "absolute",
@@ -259,12 +259,12 @@ const Screen: React.FC<React.PropsWithChildren> = ({ children }) => (
   </div>
 );
 
-const Upload = () => {
+export const Upload = ({ step = "01   /   IMPORT" }: { step?: string }) => {
   const frame = useCurrentFrame();
   return (
     <>
       <Copy
-        step="01   /   IMPORT"
+        step={step}
         title={"Drop in\nyour ad."}
         detail="AdPilot reviews video right in your browser."
       />
@@ -313,7 +313,7 @@ const Upload = () => {
   );
 };
 
-const Playback = () => {
+export const Playback = () => {
   const frame = useCurrentFrame();
   return (
     <AbsoluteFill
@@ -359,7 +359,7 @@ const Playback = () => {
   );
 };
 
-const Detail: React.FC<{
+export const Detail: React.FC<{
   image: string;
   target: "insight" | "test" | "export";
 }> = ({ image, target }) => {
@@ -414,7 +414,7 @@ const Detail: React.FC<{
   );
 };
 
-const Compare = () => {
+export const Compare = () => {
   return (
     <AbsoluteFill style={{ alignItems: "center" }}>
       <Interactive.Div
@@ -465,7 +465,7 @@ const Compare = () => {
   );
 };
 
-const End = () => {
+export const End = () => {
   const frame = useCurrentFrame();
   return (
     <AbsoluteFill

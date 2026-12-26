@@ -1,0 +1,258 @@
+1
+00:00:00,150 --> 00:00:03,000
+Watch the last three seconds of this ad.
+
+2
+00:00:06,550 --> 00:00:09,180
+Did you catch the invitation to buy?
+
+3
+00:00:09,520 --> 00:00:13,320
+You might remember the orange slices,
+or the can.
+
+4
+00:00:13,550 --> 00:00:16,980
+But the words that tell you what to do
+next were gone in a flash.
+
+5
+00:00:19,800 --> 00:00:23,800
+Imagine you're a small business
+about to pay for that campaign.
+
+6
+00:00:24,000 --> 00:00:25,880
+Your editor likes the pace.
+
+7
+00:00:25,900 --> 00:00:28,400
+Your sales team wants a clearer offer.
+
+8
+00:00:28,800 --> 00:00:31,400
+You have time for one change.
+
+9
+00:00:31,750 --> 00:00:33,370
+Which one should you make?
+
+10
+00:00:33,700 --> 00:00:37,480
+That's the decision we built AdPilot
+to help you make.
+
+11
+00:00:38,100 --> 00:00:40,210
+AdPilot is our video review agent.
+
+12
+00:00:40,290 --> 00:00:42,660
+It finds an edit worth testing
+before launch.
+
+13
+00:00:42,890 --> 00:00:45,400
+We built the interface in JavaScript
+with Vite.
+
+14
+00:00:45,500 --> 00:00:47,780
+Canvas gives us the actual video frames.
+
+15
+00:00:47,960 --> 00:00:50,550
+TensorFlow.js runs the vision model,
+
+16
+00:00:50,590 --> 00:00:52,950
+and our decision rules
+choose the next test.
+
+17
+00:00:53,650 --> 00:00:58,250
+Let's take this twelve-second soda
+commercial through a real review.
+
+18
+00:00:58,570 --> 00:01:02,770
+I select the video, and the agent gets
+to work right here in my browser.
+
+19
+00:01:03,120 --> 00:01:05,080
+The footage stays on this device,
+
+20
+00:01:05,200 --> 00:01:07,750
+so I can review an unreleased campaign.
+
+21
+00:01:08,000 --> 00:01:11,930
+I can play it, scrub through it,
+and check every suggestion.
+
+22
+00:01:12,700 --> 00:01:14,690
+Here's what happens behind the scenes.
+
+23
+00:01:14,860 --> 00:01:17,550
+The browser samples 48 frames.
+
+24
+00:01:17,630 --> 00:01:19,550
+A vision model called MobileNet
+
+25
+00:01:19,580 --> 00:01:22,460
+turns each frame
+into a set of visual features.
+
+26
+00:01:22,670 --> 00:01:24,860
+The agent compares those features,
+
+27
+00:01:24,940 --> 00:01:27,080
+checks for sudden changes in the pixels,
+
+28
+00:01:27,100 --> 00:01:29,090
+and maps the cuts onto a timeline.
+
+29
+00:01:29,140 --> 00:01:31,050
+Here, it finds five shots.
+
+30
+00:01:31,600 --> 00:01:34,010
+The score combines three checks.
+
+31
+00:01:34,510 --> 00:01:36,470
+How quickly does the opening move?
+
+32
+00:01:36,650 --> 00:01:38,470
+How much contrast is there?
+
+33
+00:01:38,560 --> 00:01:40,910
+And how are the shots paced?
+
+34
+00:01:41,330 --> 00:01:43,690
+73 is an editing cue.
+
+35
+00:01:43,830 --> 00:01:45,220
+It can't predict sales.
+
+36
+00:01:45,520 --> 00:01:48,540
+What I care about is the note
+at the bottom.
+
+37
+00:01:48,990 --> 00:01:50,220
+Let's click it.
+
+38
+00:01:50,630 --> 00:01:54,990
+That takes me straight to the last cut,
+at 10.75 seconds.
+
+39
+00:01:55,270 --> 00:01:56,520
+Now I can see it.
+
+40
+00:01:56,630 --> 00:01:59,650
+The shop button only appears
+in this final shot.
+
+41
+00:01:59,860 --> 00:02:02,310
+The agent measured the timing.
+
+42
+00:02:02,420 --> 00:02:04,120
+I checked what was on screen.
+
+43
+00:02:04,260 --> 00:02:07,120
+It suggests holding that frame
+for two seconds.
+
+44
+00:02:07,370 --> 00:02:09,220
+Here's how the two endings compare.
+
+45
+00:02:09,680 --> 00:02:12,010
+Watch the original on the left.
+
+46
+00:02:12,120 --> 00:02:14,100
+Both versions start together.
+
+47
+00:02:16,490 --> 00:02:19,500
+See that? The right one
+stays up a little longer.
+
+48
+00:02:19,850 --> 00:02:24,230
+So I made a second cut with that
+extra time and brought it back in.
+
+49
+00:02:24,500 --> 00:02:27,040
+The agent finds the same five shots.
+
+50
+00:02:27,180 --> 00:02:29,120
+The short ending warning is gone.
+
+51
+00:02:29,310 --> 00:02:34,050
+The pacing score moves from 71 to 96.
+
+52
+00:02:34,220 --> 00:02:36,600
+That tells me the edit worked as intended.
+
+53
+00:02:37,060 --> 00:02:38,550
+Will it sell more soda?
+
+54
+00:02:38,830 --> 00:02:41,060
+That's a question for real customers.
+
+55
+00:02:41,460 --> 00:02:43,440
+Here's the test I'd send to the team.
+
+56
+00:02:43,670 --> 00:02:45,530
+Split the audience evenly.
+
+57
+00:02:45,780 --> 00:02:48,150
+Keep the budget and placement the same.
+
+58
+00:02:48,570 --> 00:02:50,250
+Check whether more viewers
+finish the video,
+
+59
+00:02:50,380 --> 00:02:53,470
+without raising the cost per order.
+
+60
+00:02:53,800 --> 00:02:57,550
+With AdPilot, we know exactly
+what to test, and why.

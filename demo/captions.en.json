@@ -1,0 +1,422 @@
+[
+  {
+    "text": "Watch the last three seconds of this ad.",
+    "startMs": 150,
+    "endMs": 3000,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Did you catch the invitation to buy?",
+    "startMs": 6550,
+    "endMs": 9180,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "You might remember the orange slices,\nor the can.",
+    "startMs": 9520,
+    "endMs": 13320,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "But the words that tell you what to do\nnext were gone in a flash.",
+    "startMs": 13550,
+    "endMs": 16980,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Imagine you're a small business\nabout to pay for that campaign.",
+    "startMs": 19800,
+    "endMs": 23800,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Your editor likes the pace.",
+    "startMs": 24000,
+    "endMs": 25880,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Your sales team wants a clearer offer.",
+    "startMs": 25900,
+    "endMs": 28400,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "You have time for one change.",
+    "startMs": 28800,
+    "endMs": 31400,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Which one should you make?",
+    "startMs": 31750,
+    "endMs": 33370,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "That's the decision we built AdPilot\nto help you make.",
+    "startMs": 33700,
+    "endMs": 37480,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "AdPilot is our video review agent.",
+    "startMs": 38100,
+    "endMs": 40210,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "It finds an edit worth testing\nbefore launch.",
+    "startMs": 40290,
+    "endMs": 42660,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "We built the interface in JavaScript\nwith Vite.",
+    "startMs": 42890,
+    "endMs": 45400,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Canvas gives us the actual video frames.",
+    "startMs": 45500,
+    "endMs": 47780,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "TensorFlow.js runs the vision model,",
+    "startMs": 47960,
+    "endMs": 50550,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "and our decision rules\nchoose the next test.",
+    "startMs": 50590,
+    "endMs": 52950,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Let's take this twelve-second soda\ncommercial through a real review.",
+    "startMs": 53650,
+    "endMs": 58250,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "I select the video, and the agent gets\nto work right here in my browser.",
+    "startMs": 58570,
+    "endMs": 62770,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The footage stays on this device,",
+    "startMs": 63120,
+    "endMs": 65080,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "so I can review an unreleased campaign.",
+    "startMs": 65200,
+    "endMs": 67750,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "I can play it, scrub through it,\nand check every suggestion.",
+    "startMs": 68000,
+    "endMs": 71930,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Here's what happens behind the scenes.",
+    "startMs": 72700,
+    "endMs": 74690,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The browser samples 48 frames.",
+    "startMs": 74860,
+    "endMs": 77550,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "A vision model called MobileNet",
+    "startMs": 77630,
+    "endMs": 79550,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "turns each frame\ninto a set of visual features.",
+    "startMs": 79580,
+    "endMs": 82460,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The agent compares those features,",
+    "startMs": 82670,
+    "endMs": 84860,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "checks for sudden changes in the pixels,",
+    "startMs": 84940,
+    "endMs": 87080,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "and maps the cuts onto a timeline.",
+    "startMs": 87100,
+    "endMs": 89090,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Here, it finds five shots.",
+    "startMs": 89140,
+    "endMs": 91050,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The score combines three checks.",
+    "startMs": 91600,
+    "endMs": 94010,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "How quickly does the opening move?",
+    "startMs": 94510,
+    "endMs": 96470,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "How much contrast is there?",
+    "startMs": 96650,
+    "endMs": 98470,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "And how are the shots paced?",
+    "startMs": 98560,
+    "endMs": 100910,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "73 is an editing cue.",
+    "startMs": 101330,
+    "endMs": 103690,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "It can't predict sales.",
+    "startMs": 103830,
+    "endMs": 105220,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "What I care about is the note\nat the bottom.",
+    "startMs": 105520,
+    "endMs": 108540,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Let's click it.",
+    "startMs": 108990,
+    "endMs": 110220,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "That takes me straight to the last cut,\nat 10.75 seconds.",
+    "startMs": 110630,
+    "endMs": 114990,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Now I can see it.",
+    "startMs": 115270,
+    "endMs": 116520,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The shop button only appears\nin this final shot.",
+    "startMs": 116630,
+    "endMs": 119650,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The agent measured the timing.",
+    "startMs": 119860,
+    "endMs": 122310,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "I checked what was on screen.",
+    "startMs": 122420,
+    "endMs": 124120,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "It suggests holding that frame\nfor two seconds.",
+    "startMs": 124260,
+    "endMs": 127120,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Here's how the two endings compare.",
+    "startMs": 127370,
+    "endMs": 129220,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Watch the original on the left.",
+    "startMs": 129680,
+    "endMs": 132010,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Both versions start together.",
+    "startMs": 132120,
+    "endMs": 134100,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "See that? The right one\nstays up a little longer.",
+    "startMs": 136490,
+    "endMs": 139500,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "So I made a second cut with that\nextra time and brought it back in.",
+    "startMs": 139850,
+    "endMs": 144230,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The agent finds the same five shots.",
+    "startMs": 144500,
+    "endMs": 147040,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The short ending warning is gone.",
+    "startMs": 147180,
+    "endMs": 149120,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The pacing score moves from 71 to 96.",
+    "startMs": 149310,
+    "endMs": 154050,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "That tells me the edit worked as intended.",
+    "startMs": 154220,
+    "endMs": 156600,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Will it sell more soda?",
+    "startMs": 157060,
+    "endMs": 158550,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "That's a question for real customers.",
+    "startMs": 158830,
+    "endMs": 161060,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Here's the test I'd send to the team.",
+    "startMs": 161460,
+    "endMs": 163440,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Split the audience evenly.",
+    "startMs": 163670,
+    "endMs": 165530,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Keep the budget and placement the same.",
+    "startMs": 165780,
+    "endMs": 168150,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Check whether more viewers\nfinish the video,",
+    "startMs": 168570,
+    "endMs": 170250,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "without raising the cost per order.",
+    "startMs": 170380,
+    "endMs": 173470,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "With AdPilot, we know exactly\nwhat to test, and why.",
+    "startMs": 173800,
+    "endMs": 177550,
+    "timestampMs": null,
+    "confidence": null
+  }
+]
