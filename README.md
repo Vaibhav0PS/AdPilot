@@ -2,6 +2,12 @@
 
 A video creative review studio. Pick a clip and inspect the moments worth testing before paying for an ad placement.
 
+![AdPilot showing the Sola ad, scene timeline and timestamped findings](demo/public/review.png)
+
+**In the sample**, the shop button appears with just 1.25 seconds left. Open **A/B test plan → Compare endings** to preview the original beside a two-second hold. The preview changes playback only. It leaves your video untouched.
+
+The [editable Remotion demo](demo/README.md) runs for 48 seconds and includes browser captures, the original product spot and the side-by-side replay.
+
 ## Try it
 
 Use Node 22.13+ or 24+. Run `npm ci` and `npm run dev`, then open the address Vite prints. For a static deployment, run `npm run build` and serve `dist/` with byte-range support. Run `npm test` for the review policy tests.
@@ -15,6 +21,8 @@ The sample is an original procedural product animation with an instrumental gene
 ## Local vision engine
 
 The browser samples the timeline, compares frames and uses MobileNet V2 embeddings to distinguish changes of subject from simple motion. A decision policy turns these measurements into editing and split-test suggestions. Visual checks are heuristics, never a prediction of reach or sales.
+
+The local score weights opening motion and brightness at 40%, contrast at 30%, and pacing at 30%. The agent selects the first issue in timeline order for a controlled test. When it picks a short ending, it builds a synchronized preview. Cuts are estimates from up to 60 frames, so long clips and quick transitions can be missed. If the model fails to load, the review labels itself as motion-only. The model does not read text or evaluate audio.
 
 The bundled [Google MobileNet V2 0.50/224 model](https://tfhub.dev/google/imagenet/mobilenet_v2_050_224/classification/2) uses the [Apache 2.0 license](public/model/LICENSE.txt). Its weights ship with the app so the footage stays local.
 
