@@ -50,7 +50,8 @@ SCHEMA = {
 # Recut variants of the Sola spot: (source seconds) segments joined in order.
 RECUTS = {
     "sola/offer-first.mp4": [(10.75, 12.0), (0.0, 10.75)],  # opens on the closing offer
-    "sola/slice-first.mp4": [(5.0, 7.0), (0.0, 5.0), (7.0, 12.0)],  # opens on fruit, no can
+    # Two full seconds of fruit: slow motion of the part before the can drifts into frame.
+    "sola/slice-first.mp4": [(5.0, 5.7, 3.2), (0.0, 5.0), (5.7, 12.0)],
 }
 COPIES = {"sola/citrus-rush.mp4": "sola.mp4", "orbit/no-01.mp4": "orbit.mp4", "luma/rose-dew.mp4": "luma.mp4"}
 
@@ -211,7 +212,11 @@ def build_media():
         shutil.copyfile(PUBLIC / source, out)
     for target, parts in RECUTS.items():
         out = DATA / "media" / target
-        chain = "".join(f"[0:v]trim={a}:{b},setpts=PTS-STARTPTS[v{i}];" for i, (a, b) in enumerate(parts))
+        chain = "".join(
+            f"[0:v]trim={part[0]}:{part[1]},setpts=(PTS-STARTPTS)*{part[2] if len(part) > 2 else 1}"
+            + (",minterpolate=fps=24:mi_mode=mci,tpad=stop_mode=clone:stop_duration=0.5,trim=duration=2,setpts=PTS-STARTPTS"
+               if len(part) > 2 else ",fps=24")
+            + f"[v{i}];" for i, part in enumerate(parts))
         joined = "".join(f"[v{i}]" for i in range(len(parts)))
         subprocess.run(
             [ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-i", str(PUBLIC / "sola.mp4"),

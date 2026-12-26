@@ -1,6 +1,6 @@
 # AdPilot
 
-**The cheapest ad in Delhi gets $0, because the agent watched it.** It costs $4 per order, the best of all five deliveries. The client's rule says the soda can must appear in the first second. In this cut it first appears at 1.99 seconds.
+**The cheapest ad in Delhi gets $0, because the agent watched it.** It costs $4 per order, the best of all five deliveries. The client's rule says the soda can must appear in the first second. This cut shows two full seconds of orange slice first.
 
 ### [Try the live demo](https://tln2mbuvy4aysejn4yg25uzkai0ulhbr.lambda-url.ap-south-1.on.aws/)
 
