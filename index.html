@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101111">
+  <title>AdPilot · Creative studio</title>
+  <link rel="icon" href="./mark.svg">
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <button id="home" class="brand" aria-label="AdPilot home"><img src="./mark.svg" alt="">AdPilot</button>
+    <nav>
+      <button id="studio" aria-current="page"><i data-lucide="panels-top-left"></i>Studio</button>
+      <button id="library"><i data-lucide="folder-closed"></i>Library</button>
+    </nav>
+    <div class="spacer"></div>
+    <button class="icon" id="help" aria-label="How it works" title="How it works"><i data-lucide="circle-help"></i></button>
+    <button class="primary upload"><i data-lucide="upload"></i>Upload video</button>
+    <input id="file" type="file" accept="video/*" hidden>
+  </div>
+</header>
+<main class="wrap">
+  <section id="desk">
+    <div class="heading">
+      <div class="name"><h1 id="name"></h1><button id="rename" class="icon" title="Rename video" aria-label="Rename video"><i data-lucide="pencil"></i></button></div>
+      <div class="details" id="meta"></div>
+      <button class="outline" id="export" disabled><i data-lucide="download"></i>Export report</button>
+    </div>
+    <div class="workspace">
+      <div class="editor">
+        <div id="player" tabindex="0" aria-label="Video player">
+          <video id="video" playsinline muted preload="auto"></video>
+          <button id="center" aria-label="Play video"><i data-lucide="play" class="fill"></i></button>
+          <div class="transport">
+            <div class="track"><div id="elapsed"></div><input type="range" id="seek" value="0" min="0" max="100" step=".001" aria-label="Seek video"></div>
+            <div class="controls">
+              <button id="play" aria-label="Play"><i data-lucide="play" class="fill"></i><i data-lucide="pause" class="fill"></i></button>
+              <span class="clock"><span id="time">00:00</span> <span>/</span> <span id="total">00:12</span></span>
+              <div class="spacer"></div>
+              <button id="speed" title="Playback speed">1×</button>
+              <button id="sound" aria-label="Unmute"><i data-lucide="volume-x"></i><i data-lucide="volume-2"></i></button>
+              <button id="full" aria-label="Fullscreen"><i data-lucide="maximize"></i></button>
+            </div>
+          </div>
+        </div>
+        <section class="timeline">
+          <div class="row"><h2><i data-lucide="film"></i>Scene timeline</h2><span id="scenes" class="subtle"></span><div class="spacer"></div>
+          <button class="icon" id="prev" title="Previous scene" aria-label="Previous scene"><i data-lucide="skip-back"></i></button>
+          <button class="icon" id="next" title="Next scene" aria-label="Next scene"><i data-lucide="skip-forward"></i></button></div>
+          <div id="scrub">
+            <div id="ruler"></div>
+            <div id="strip"></div>
+            <div id="playhead"></div>
+          </div>
+        </section>
+      </div>
+      <aside>
+        <div class="row reviewtitle"><h2><i data-lucide="scan-line"></i>Creative analysis</h2><div class="spacer"></div><button id="about" class="icon" aria-label="About the score"><i data-lucide="info"></i></button></div>
+        <div id="progress" role="status"><div class="loader"></div><span></span><progress max="100" value="0"></progress></div>
+        <div id="report" hidden>
+          <div class="summary"><div class="gauge"><svg viewBox="0 0 104 104"><circle cx="52" cy="52" r="47"/><circle id="arc" cx="52" cy="52" r="47" pathLength="100"/></svg><b id="score"></b><small>out of 100</small></div><div id="bars"></div></div>
+          <div class="tabs"><button id="insights" aria-pressed="true">Insights</button><button id="plan" aria-pressed="false">A/B test plan</button></div>
+          <div id="points"></div>
+          <div id="experiment" hidden></div>
+          <div class="status"><i data-lucide="cpu"></i><span id="model"></span></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <section id="shelf" hidden><div class="heading"><h1>Library</h1></div><p>Sample ad and videos added in this tab. Uploaded videos clear on refresh.</p><div id="cards"></div></section>
+</main>
+<dialog id="modal"><div class="row"><h2 id="modalTitle"></h2><div class="spacer"></div><button id="close" class="icon" aria-label="Close"><i data-lucide="x"></i></button></div><div id="body"></div></dialog>
+<div id="drop" hidden>Drop video to analyze</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
