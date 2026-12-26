@@ -59,9 +59,31 @@ def llm_status() -> dict:
 def ensure_dataset() -> None:
     """The demo data is generated, not committed."""
     if not (config.DATASET_DIR / "marketing_requests.csv").exists():
+        sys.path.insert(0, str(ROOT / "scripts"))
         import demo_data
 
         demo_data.main()
+
+
+def frame_jpeg(relative: str, seconds: float) -> bytes:
+    """One frame of a demo creative, so the screen shows exactly what was judged."""
+    import cv2
+
+    root = (config.DATASET_DIR / "media").resolve()
+    path = (root / relative).resolve()
+    if not path.is_relative_to(root) or not path.is_file():
+        raise FileNotFoundError(relative)
+    capture = cv2.VideoCapture(str(path))
+    try:
+        capture.set(cv2.CAP_PROP_POS_MSEC, min(max(seconds, 0.0), 600.0) * 1000)
+        ok, image = capture.read()
+    finally:
+        capture.release()
+    if not ok:
+        raise FileNotFoundError(relative)
+    height, width = image.shape[:2]
+    image = cv2.resize(image, (480, round(480 * height / width)), interpolation=cv2.INTER_AREA)
+    return cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, 86])[1].tobytes()
 
 
 def demo_requests() -> dict:
@@ -208,6 +230,19 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/cases":
             repo = Repository()
             self.send_json([case_context(repo, r) | {"case_id": key} for key, r in demo_requests().items()])
+        elif path.startswith("/api/frame/"):
+            try:
+                query = urlparse(self.path).query
+                seconds = float(query.removeprefix("t=") or 0) if query.startswith("t=") else 0.0
+                body = frame_jpeg(path.removeprefix("/api/frame/"), seconds)
+            except (FileNotFoundError, ValueError):
+                self.send_error(404)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "image/jpeg")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
         elif path.startswith("/api/media/"):
             self.send_file(config.DATASET_DIR / "media", path.removeprefix("/api/media/"))
         elif DIST.is_dir():

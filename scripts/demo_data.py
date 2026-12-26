@@ -4,7 +4,7 @@ Brands, reports and amounts are invented for this demonstration. The files use
 the same layout the agent was built for: SQLite reports, Markdown briefs,
 creative media and one request per row. Run from the repository root:
 
-    python agent/demo_data.py
+    python scripts/demo_data.py
 """
 from __future__ import annotations
 

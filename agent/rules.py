@@ -28,7 +28,7 @@ from typing import Any, Iterable, Optional
 import models
 from models import CaseEvidence, Quote, Rule, RuleLeg, Value
 
-VALIDATOR_VERSION = "rules-3"
+VALIDATOR_VERSION = "rules-3-adpilot"
 
 TOPICS = ("allocation", "comparison", "test_design", "creative", "metric", "bound", "timing", "other")
 
@@ -589,7 +589,7 @@ _OPTION_WORDS_RE = re.compile(
 _BUDGET_WORDS_RE = re.compile(r"\b(available|on hand|left|remaining|budget|to spend|to split|to commit|can commit|has|have)\b", re.I)
 _QUESTION_GATE_RE = re.compile(
     r"\b(approval requires|requires the|required to|must (?:show|use|display|keep|include|be)|only if|"
-    r"can use [^.]*\b(?:with|that|which)\b|cleared only|is cleared|are cleared|not approved|cannot (?:run|use|ship|be used)|"
+    r"can (?:only )?use [^.]*\b(?:with|that|which)\b|cleared only|is cleared|are cleared|not approved|cannot (?:run|use|ship|be used)|"
     r"may not (?:run|use|ship)|production rule|sign-?off requires|clearance requires)\b", re.I)
 
 

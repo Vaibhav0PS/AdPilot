@@ -252,6 +252,10 @@
   font-weight: 600;
   text-transform: capitalize;
 }
+.caught {
+  color: #ff8166;
+  font-weight: 600;
+}
 .tag.nova {
   border-color: var(--lime);
   color: var(--lime);

@@ -63,9 +63,15 @@ export function campaignAgent({ openModal, inspect, draw }) {
   const thumb = (adId, seconds = 0.4) => {
     const path = ctx?.ads[adId]?.media;
     return path
-      ? `<video class="thumb" muted playsinline preload="metadata" src="${esc(mediaUrl(path))}#t=${Number(seconds).toFixed(2)}"></video>`
+      ? `<img class="thumb" alt="" src="./api/frame/${esc(path.replace(/^media\//, ""))}?t=${Number(seconds).toFixed(2)}">`
       : `<span class="thumb text">Aa</span>`;
   };
+  // The agent writes record IDs; people read names.
+  const named = (text) =>
+    String(text ?? "")
+      .replace(/^case_\d+: /, "")
+      .replace(/ad_\d+/g, (id) => adName(id))
+      .replace(/scope_\d+( \([^)$]*\))?/g, (m) => place(m.split(" ")[0]));
 
   // ---------------------------------------------------------------- inputs
   function choose(item) {
@@ -117,16 +123,29 @@ export function campaignAgent({ openModal, inspect, draw }) {
       ];
     },
     extract(s) {
-      const rules = s.texts.flatMap((t) =>
-        t.rules.map((rule) => ({ ...rule, model: !["local", "offline"].includes(t.route) })),
-      );
+      const rules = s.texts
+        .flatMap((t) =>
+          t.rules.map((rule) => ({ ...rule, model: !["local", "offline"].includes(t.route) })),
+        )
+        .filter((rule) => rule.kind !== "other"); // background sentences, not rules
       const fromModel = rules.filter((r) => r.model).length;
       const offline = s.texts.some((t) => t.status === "offline");
+      // What Python refused to accept from the model.
+      const caught = s.texts.flatMap((t) => [
+        ...(t.notes || [])
+          .filter((n) => n.includes("value dropped"))
+          .map((n) => n.replace(/^terms\[\d+\]: value dropped: terms\[\d+\] \([^)]*\)\.values\[\d+\] /, "")),
+        ...(t.rejected || [])
+          .filter((r) => r.reason === "validation")
+          .map((r) => r.detail.replace(/^terms\[\d+\] \([^)]*\): /, "")),
+      ]);
       return [
         offline
           ? "Model off: the request was not interpreted"
-          : `${plural(rules.length, "rule")} found, ${fromModel} read by Nova`,
-        `<ul>${rules
+          : `${plural(rules.length, "rule")} found, ${fromModel} read by Nova${caught.length ? `, <b class="caught">${plural(caught.length, "model claim")} rejected</b>` : ""}`,
+        `<ul>${caught
+          .map((c) => `<li class="bad"><span class="tag">Rejected</span>${esc(c)}</li>`)
+          .join("")}${rules
           .map(
             (r) =>
               `<li><span class="tag ${r.model ? "nova" : ""}">${r.model ? "Nova" : "Template"}</span><b>${esc(words(r.kind))}</b><q>${esc(r.quotes[0]?.text)}</q></li>`,
@@ -163,9 +182,9 @@ export function campaignAgent({ openModal, inspect, draw }) {
         `<div class="checks">${s.checks
           .map((c) => {
             const o = c.observation_ids.map((id) => seen.get(id)).find((o) => o?.asset_path);
-            const at = (o?.start_ms ?? 0) / 1000 + 0.3;
+            const at = (o?.start_ms ?? 0) / 1000 + 0.4;
             const verdict = c.satisfied === true ? "pass" : c.satisfied === false ? "fail" : "unsure";
-            return `<figure class="${verdict}">${thumb(c.ad_id, at)}<figcaption><b>${esc(adName(c.ad_id))}</b><span class="badge">${verdict}</span><p>${esc(c.detail)}</p></figcaption></figure>`;
+            return `<figure class="${verdict}">${thumb(c.ad_id, at)}<figcaption><b>${esc(adName(c.ad_id))}</b><span class="badge">${verdict}</span><p>${esc(named(c.detail))}</p></figcaption></figure>`;
           })
           .join("")}</div>`,
       ];
@@ -199,7 +218,7 @@ export function campaignAgent({ openModal, inspect, draw }) {
               c.estimated_cost_cents == null
                 ? ""
                 : `<p class="price">${usd(c.estimated_cost_cents)} · ${c.fits_budget ? "fits the money held back" : "does not fit the money left"}</p>`;
-            return `<div class="test"><span class="tag">${esc(c.status)}</span><b>${esc(c.varied.join(", "))}</b><p>${esc(c.finding || c.decision_rule)}</p>${price}</div>`;
+            return `<div class="test"><span class="tag">${esc(c.status)}</span><b>${esc(c.varied.join(", "))}</b><p>${esc(named(c.finding || c.decision_rule))}</p>${price}</div>`;
           })
           .join(""),
       ];
@@ -252,11 +271,16 @@ export function campaignAgent({ openModal, inspect, draw }) {
       .join("");
     const refused = alloc.rejected
       .filter((r) => r.reason !== "no_remaining_room")
-      .map((r) => `<li><b>${esc(adName(r.ad_id))}</b> in ${esc(place(r.scope_id))}<small>${esc(r.detail || reason(r.reason))}</small></li>`)
+      .map((r) => {
+        // For a creative failure, say what the frames showed.
+        const check = steps.requirements?.data.checks.find(
+          (c) => c.ad_id === r.ad_id && c.satisfied === false,
+        );
+        const why = r.reason.startsWith("creative") && check ? named(check.detail) : r.detail || reason(r.reason);
+        return `<li><b>${esc(adName(r.ad_id))}</b> in ${esc(place(r.scope_id))}<small>${esc(why)}</small></li>`;
+      })
       .join("");
-    const rationale = result?.row.rationale
-      .replace(/ad_\d+/g, (id) => adName(id))
-      .replace(/scope_\d+( \([^)$]*\))?/g, (m) => place(m.split(" ")[0]));
+    const rationale = result && named(result.row.rationale);
     const u = result?.usage;
     const cost = u?.ledger?.spent_usd;
     $("verdict").innerHTML = `<h2>The plan${recorded ? '<span class="tag">Recorded run</span>' : ""}</h2>
@@ -267,7 +291,13 @@ export function campaignAgent({ openModal, inspect, draw }) {
       ${refused ? `<h3>Refused</h3><ul class="refused">${refused}</ul>` : ""}
       ${rationale ? `<h3>Why</h3><p class="why">${esc(rationale)}</p>` : ""}
       ${result?.flags.length ? `<h3>Needs a human</h3><ul class="refused">${result.flags.map((f) => `<li><small>${esc(words(f))}</small></li>`).join("")}</ul>` : ""}
-      ${u ? `<p class="usage">${result.seconds}s · ${plural(u.calls, "Nova call")}${u.cached ? ", " + u.cached + " cached" : ""} · ${(u.input_tokens + u.output_tokens).toLocaleString("en-US")} tokens${cost != null ? " · $" + cost.toFixed(4) : ""}</p>
+      ${u ? `<p class="usage">${result.seconds}s · ${
+        u.calls
+          ? `${plural(u.calls, "new Nova call")}${u.cached ? ", " + u.cached + " reused" : ""} · ${(u.input_tokens + u.output_tokens).toLocaleString("en-US")} tokens${cost != null ? " · $" + cost.toFixed(4) : ""}`
+          : u.cached
+            ? `${plural(u.cached, "Nova answer")} reused from an identical earlier run · $0`
+            : "no model calls"
+      }</p>
       <button class="outline" id="saveTrace">Download evidence trace</button>` : ""}`;
     for (const button of $("verdict").querySelectorAll("[data-ad]"))
       button.onclick = () => {
