@@ -668,7 +668,7 @@ const Split = () => {
 };
 
 // All cue points are native 60 fps frame numbers, aligned with the mixed narration.
-const cuts: [number, string, React.ReactNode][] = [
+export const cuts: [number, string, React.ReactNode][] = [
   [0, "The brief", <Intro />],
   [220, "A deceptive click leader", <Conflict />],
   [

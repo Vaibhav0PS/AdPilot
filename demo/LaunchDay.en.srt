@@ -1,0 +1,376 @@
+1
+00:00:00,067 --> 00:00:02,550
+Would you spend ₹60,000 on this ad?
+
+2
+00:00:02,683 --> 00:00:04,750
+You're running a launch for a soda brand.
+
+3
+00:00:04,817 --> 00:00:06,200
+You've got ₹1 lakh left.
+
+4
+00:00:06,417 --> 00:00:08,883
+Reels brought in 6,200 clicks
+
+5
+00:00:08,950 --> 00:00:10,517
+and the cheapest orders.
+
+6
+00:00:10,750 --> 00:00:12,250
+It looks like the obvious place
+
+7
+00:00:12,250 --> 00:00:14,067
+to put your money.
+
+8
+00:00:14,233 --> 00:00:15,917
+Then the returns report lands.
+
+9
+00:00:16,133 --> 00:00:17,967
+Out of 180 orders,
+
+10
+00:00:18,000 --> 00:00:19,267
+18 came back.
+
+11
+00:00:19,367 --> 00:00:20,617
+That's 10%.
+
+12
+00:00:20,733 --> 00:00:22,833
+Your client only allows 8%.
+
+13
+00:00:23,133 --> 00:00:25,117
+That's the problem for advertising teams.
+
+14
+00:00:25,317 --> 00:00:26,417
+Clicks show up first.
+
+15
+00:00:26,550 --> 00:00:29,500
+Sales and refunds can come days later,
+
+16
+00:00:29,583 --> 00:00:31,817
+after you've already committed the next budget.
+
+17
+00:00:31,950 --> 00:00:33,800
+Meanwhile, your editor wants to know
+
+18
+00:00:33,833 --> 00:00:36,300
+if people had time to read the offer.
+
+19
+00:00:36,517 --> 00:00:37,900
+The sales report can't show you
+
+20
+00:00:37,900 --> 00:00:39,533
+where the video went wrong.
+
+21
+00:00:39,700 --> 00:00:41,317
+And a video editor can't tell you
+
+22
+00:00:41,317 --> 00:00:43,433
+if there's money left to test a fix.
+
+23
+00:00:43,567 --> 00:00:44,717
+We built AdPilot.
+
+24
+00:00:44,733 --> 00:00:46,583
+It connects the edit you want to try
+
+25
+00:00:46,583 --> 00:00:48,450
+with the budget you can actually spend.
+
+26
+00:00:48,683 --> 00:00:49,583
+Three ads.
+
+27
+00:00:49,600 --> 00:00:51,367
+One click to review them all.
+
+28
+00:00:51,583 --> 00:00:53,817
+On the watch, the opening is too dark.
+
+29
+00:00:54,067 --> 00:00:56,050
+The serum ad holds one shot
+
+30
+00:00:56,050 --> 00:00:57,467
+for seven and a half seconds.
+
+31
+00:00:57,783 --> 00:00:59,333
+And on the soda ad,
+
+32
+00:00:59,333 --> 00:01:00,850
+the offer disappears too fast.
+
+33
+00:01:01,000 --> 00:01:02,517
+Let's follow that one.
+
+34
+00:01:02,750 --> 00:01:03,867
+I select the video,
+
+35
+00:01:03,867 --> 00:01:06,233
+and the agent gets to work right here in my browser.
+
+36
+00:01:06,333 --> 00:01:07,967
+The footage stays on this device,
+
+37
+00:01:08,067 --> 00:01:10,200
+so I can review an unreleased campaign.
+
+38
+00:01:10,400 --> 00:01:12,517
+We built the interface in JavaScript with Vite.
+
+39
+00:01:12,617 --> 00:01:14,533
+Canvas gives us the actual video frames.
+
+40
+00:01:14,700 --> 00:01:16,883
+TensorFlow.js runs the vision model,
+
+41
+00:01:16,917 --> 00:01:18,917
+and our decision rules choose the next test.
+
+42
+00:01:19,017 --> 00:01:20,500
+Here's what happens behind the scenes.
+
+43
+00:01:20,517 --> 00:01:22,633
+The browser samples 48 frames.
+
+44
+00:01:22,700 --> 00:01:24,300
+A vision model called MobileNet
+
+45
+00:01:24,317 --> 00:01:26,550
+turns each frame into a set of visual features.
+
+46
+00:01:26,700 --> 00:01:28,500
+The agent compares those features,
+
+47
+00:01:28,567 --> 00:01:30,333
+checks for sudden changes in the pixels,
+
+48
+00:01:30,350 --> 00:01:32,000
+and maps the cuts onto a timeline.
+
+49
+00:01:32,033 --> 00:01:33,617
+Here, it finds five shots.
+
+50
+00:01:33,750 --> 00:01:35,983
+What I care about is the note at the bottom.
+
+51
+00:01:36,000 --> 00:01:37,033
+Let's click it.
+
+52
+00:01:37,183 --> 00:01:38,817
+That takes me straight to the last cut,
+
+53
+00:01:38,817 --> 00:01:40,750
+at 10.75 seconds.
+
+54
+00:01:40,983 --> 00:01:42,017
+Now I can see it.
+
+55
+00:01:42,100 --> 00:01:44,583
+The shop button only appears in this final shot.
+
+56
+00:01:44,817 --> 00:01:47,167
+It suggests holding that frame for two seconds.
+
+57
+00:01:47,367 --> 00:01:48,883
+Here's how the two endings compare.
+
+58
+00:01:49,033 --> 00:01:51,017
+Watch the original on the left.
+
+59
+00:01:51,117 --> 00:01:52,800
+Both versions start together.
+
+60
+00:01:54,850 --> 00:01:55,700
+See that?
+
+61
+00:01:55,700 --> 00:01:57,417
+The right one stays up a little longer.
+
+62
+00:01:57,617 --> 00:01:58,850
+Will it sell more soda?
+
+63
+00:01:58,900 --> 00:02:00,783
+That's a question for real customers.
+
+64
+00:02:01,017 --> 00:02:03,183
+Now let's put that decision to the test.
+
+65
+00:02:03,250 --> 00:02:05,100
+Here's a sample campaign for the same brand,
+
+66
+00:02:05,100 --> 00:02:07,183
+with three channels and a limit on returns.
+
+67
+00:02:07,417 --> 00:02:09,500
+The agent checks which reports were available
+
+68
+00:02:09,500 --> 00:02:10,833
+on the day we made the decision.
+
+69
+00:02:10,967 --> 00:02:12,083
+See that cheaper offer?
+
+70
+00:02:12,083 --> 00:02:13,333
+It came in two days late,
+
+71
+00:02:13,333 --> 00:02:14,667
+so it can't influence the plan.
+
+72
+00:02:14,950 --> 00:02:16,317
+Reels got the most clicks,
+
+73
+00:02:16,317 --> 00:02:18,467
+but 10% of its orders came back.
+
+74
+00:02:18,633 --> 00:02:21,600
+Our limit is 8%, so it gets zero.
+
+75
+00:02:21,783 --> 00:02:23,267
+The agent ranks the other channels
+
+76
+00:02:23,267 --> 00:02:24,267
+by cost per order
+
+77
+00:02:24,267 --> 00:02:25,800
+and respects their spending caps.
+
+78
+00:02:25,933 --> 00:02:28,317
+That puts ₹45,000 into Shorts,
+
+79
+00:02:28,317 --> 00:02:30,333
+and ₹30,000 into Stories.
+
+80
+00:02:30,567 --> 00:02:32,317
+Two audiences, plus the setup fee,
+
+81
+00:02:32,317 --> 00:02:34,083
+cost ₹22,000.
+
+82
+00:02:34,383 --> 00:02:36,167
+The agent checks the reporting deadline
+
+83
+00:02:36,167 --> 00:02:37,317
+and reserves the money.
+
+84
+00:02:37,600 --> 00:02:38,817
+Now watch what happens
+
+85
+00:02:38,817 --> 00:02:40,733
+when I cut the budget to ₹85,000.
+
+86
+00:02:41,000 --> 00:02:41,933
+The test is off.
+
+87
+00:02:41,933 --> 00:02:43,383
+Only ₹10,000 is left,
+
+88
+00:02:43,383 --> 00:02:44,717
+so the agent holds it back.
+
+89
+00:02:44,900 --> 00:02:46,517
+Change the return limit instead,
+
+90
+00:02:46,517 --> 00:02:48,267
+and the whole allocation shifts.
+
+91
+00:02:48,400 --> 00:02:49,817
+We can export every decision.
+
+92
+00:02:50,017 --> 00:02:50,767
+That's AdPilot.
+
+93
+00:02:50,767 --> 00:02:52,383
+From the last second of an ad,
+
+94
+00:02:52,383 --> 00:02:54,183
+to the last rupee of the plan.
+

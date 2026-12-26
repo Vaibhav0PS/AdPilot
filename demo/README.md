@@ -1,6 +1,33 @@
 # AdPilot videos
 
-## Hackathon presentation · 3K at 60 fps
+## Launch Day · Hackathon presentation
+
+[Watch the captioned film](https://github.com/Vaibhav0PS/AdPilot/raw/refs/heads/main/demo/AdPilot-LaunchDay.mp4) · [English subtitle file](LaunchDay.en.srt)
+
+The film opens with a media buy that looks promising until the returns report arrives. The campaign amounts, brands and five-day reporting example are fictional. The underlying reporting issues are described in Google Ads Help on [delayed conversions](https://support.google.com/google-ads/answer/6239119?hl=en) and [adjusting returned orders](https://support.google.com/google-ads/answer/7686447?hl=en).
+
+| Start | What the judges see |
+| --- | --- |
+| 0:00 | The ₹60,000 media buy and a late surprise |
+| 0:16 | Eighteen returns out of 180 orders, against an 8% limit |
+| 0:23 | Why the next budget can be due before sales and refunds are known |
+| 0:32 | The editor's question and how AdPilot connects it to the budget |
+| 0:49 | Orbit, Luma and Sola play together, followed by three distinct findings |
+| 1:01 | The library results and local video review |
+| 1:10 | JavaScript, Vite, Canvas, TensorFlow.js and MobileNet V2 |
+| 1:34 | Inspecting the original offer, then comparing two endings |
+| 2:01 | The reporting cutoff and the return limit that rules out Reels |
+| 2:30 | Pricing a test, then changing the budget and the return limit |
+
+Open **LaunchDay** in Remotion Studio. The final video has 10,543 frames at 2880 × 1620 and 60 fps. The studio version shares scenes with `Presentation.tsx`. The export uses rendered Remotion scenes, selections from the previous 3K cut, a three-ad montage and FFmpeg for the final edit. The English captions are always visible. The sidecar SRT is for reuse in editing. Narration and the instrumental were generated with OpenAI Sound and mixed locally.
+
+```sh
+npm ci
+npm run dev
+npx remotion render LaunchDay out/LaunchDay.mp4 --crf=21 --jpeg-quality=95 --x264-preset=veryfast
+```
+
+## Earlier single-ad presentation · 3K at 60 fps
 
 [Watch the 3K MP4](https://github.com/Vaibhav0PS/AdPilot/raw/refs/heads/main/demo/AdPilot-3K60.mp4) or open **AdPilot3K** in Remotion Studio. The 2:42 presentation has 9,720 frames at 2880 × 1620. The footage, browser captures, faster narration, music and English captions are included in this directory.
 

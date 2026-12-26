@@ -1,14 +1,20 @@
 # AdPilot
 
-A marketing team has ₹1 lakh left for launch. The ad with the most clicks also gets the most returns, and the offer disappears after 1.25 seconds. **Where should the money go, and can the team afford to test a longer ending?**
+**Would you spend ₹60,000 on the channel with the cheapest orders?** In our simulated launch, Reels brought in 6,200 clicks and 180 orders at ₹100 each. Then 18 orders came back. That puts returns at 10%, above the client’s 8% ceiling.
+
+## Why advertising teams face this decision
+
+The next media buy can come due while the results of the last one are still changing. A customer can buy days after clicking an ad, and a returned order can change the value of a reported sale. Google Ads documents both [conversion delays](https://support.google.com/google-ads/answer/6239119?hl=en) and [adjustments for returns](https://support.google.com/google-ads/answer/7686447?hl=en).
+
+Meanwhile the editor needs to decide which shot to change. An order report can flag a problem, but it cannot show how long the offer stayed on screen. A video timeline can answer that question, but it cannot tell the team whether a new test fits the budget and reporting deadline.
 
 AdPilot reviews the video in the browser, points to an exact moment and proposes a controlled test. Its campaign planner checks the evidence available on the decision date, allocates the remaining budget and explains what it held back. Change the brief to see the decision change.
 
-**[Watch the 2:42 presentation in 3K at 60 fps](https://github.com/Vaibhav0PS/AdPilot/raw/refs/heads/main/demo/AdPilot-3K60.mp4)** · [English subtitles](demo/AdPilot-3K.en.srt) · [Chapters and source](demo/README.md)
+**[Watch Launch Day · 2:56 · 3K at 60 fps](https://github.com/Vaibhav0PS/AdPilot/raw/refs/heads/main/demo/AdPilot-LaunchDay.mp4)** · [English subtitles](demo/LaunchDay.en.srt) · [Chapters and source](demo/README.md)
 
 ![AdPilot showing the Sola ad, scene timeline and timestamped findings](demo/public/studio60.png)
 
-**In the sample**, the shop button appears with just 1.25 seconds left. Open **A/B test plan → Compare endings** to preview the original beside a two-second hold. The preview changes playback only. It leaves your video untouched.
+**In the Sola sample**, the shop button appears with just 1.25 seconds left. This suggests an edit worth testing. The analysis cannot establish why orders came back. Open **A/B test plan → Compare endings** to preview the original beside a two-second hold. The preview changes playback only. It leaves your video untouched.
 
 We made a second file with that extra 0.75 seconds and ran it through AdPilot. The pacing score rose from 71 to 96, and both reviews detected five shots. This is a check on the editing rule. We would need a campaign test to measure whether the change affects completion rates and cost per order.
 
