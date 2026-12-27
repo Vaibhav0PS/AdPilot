@@ -9,13 +9,13 @@ The film follows a fictional soda launch. The cheapest ad gets $0 because it tak
 | Time | Scene |
 | --- | --- |
 | 0:00 | Archive commercials and the question every advertiser asks |
-| 0:19 | Which of three Sola cuts should get the remaining $1,500? |
-| 0:39 | AdPilot reads the brief and reviews the footage |
-| 0:49 | The can appears too late. Two other cuts share $1,250 |
-| 0:58 | From video analysis to the seven checks under the surface |
-| 1:37 | How the initial estimate compares with the cost of 500 decisions |
-| 1:52 | Two vision models, 42 synthetic cases and an independent check |
-| 2:04 | Reviewing an uploaded Kodak commercial |
+| 0:18 | Which of three Sola cuts should get the remaining $1,500? |
+| 0:37 | AdPilot reads the brief and reviews the footage |
+| 0:46 | The can appears too late. Two other cuts share $1,250 |
+| 0:55 | From video analysis to the seven checks under the surface |
+| 1:32 | How the initial estimate compares with the cost of 500 decisions |
+| 1:47 | Two vision models, 42 synthetic cases and an independent check |
+| 1:57 | Reviewing an uploaded Kodak commercial |
 
 ### What the numbers mean
 
@@ -25,7 +25,7 @@ Nova 2 Lite and Qwen3 VL 235B each passed 42 of 42 synthetic vision checks. Qwen
 
 ### Preview or render
 
-Listen to the [Sola narration sample](film/preview/Voice.mp3), browse the [six stills](film/preview/) or select **Iceberg** in Remotion Studio. The composition is 8,130 frames at 2880 × 1620 and 60 fps. It uses Arial, Georgia, Consolas and Impact on Windows. Run these commands from `demo`.
+Listen to the [two narrators at the Sola handoff](film/preview/Voice.mp3), browse the [six stills](film/preview/) or select **Iceberg** in Remotion Studio. The film runs 2:09 at 2880 × 1620 and 60 fps (7,740 frames). It uses Arial, Georgia, Consolas and Impact on Windows. Run these commands from `demo`.
 
 ```sh
 npm ci
