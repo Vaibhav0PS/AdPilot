@@ -8,3 +8,9 @@ out
 .agents/
 .claude/
 skills-lock.json
+
+film/cache/
+public/film/frames/
+public/film/opening-mix.mp3
+public/film/sola/*.jpg
+film/__pycache__/
