@@ -1,6 +1,8 @@
 import { MyComposition } from "./Composition";
 import { Composition } from "remotion";
 import { Pitch } from "./Pitch";
+import { Iceberg } from "./film/Iceberg";
+import { frames as icebergDuration } from "./film/paint";
 import { Presentation } from "./Presentation";
 import {
   CaseStudy,
@@ -13,6 +15,14 @@ import {
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id="Iceberg"
+        component={Iceberg}
+        width={2880}
+        height={1620}
+        fps={60}
+        durationInFrames={icebergDuration}
+      />
       <Composition
         id="LaunchDay"
         component={CaseStudy}

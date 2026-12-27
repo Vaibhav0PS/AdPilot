@@ -10,6 +10,7 @@
   "private": true,
   "dependencies": {
     "@remotion/cli": "4.0.551",
+    "@remotion/google-fonts": "4.0.551",
     "@remotion/media": "4.0.551",
     "@remotion/paths": "4.0.551",
     "react": "19.3.1",
@@ -17,6 +18,7 @@
     "remotion": "4.0.551"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "@remotion/eslint-config-flat": "4.0.551",
     "@types/react": "19.3.0",
     "@types/web": "0.0.166",
