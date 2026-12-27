@@ -2,6 +2,8 @@
 
 ## Iceberg · Cosmicraft Labs AI Agent Hackathon 2026
 
+[Download the 3K film](https://github.com/Vaibhav0PS/AdPilot/raw/refs/heads/main/demo/AdPilot-Iceberg.mp4) · [English subtitles](AdPilot-Iceberg.srt)
+
 The film follows a fictional soda launch. The cheapest ad gets $0 because it takes two seconds to show the can. The client asked for it in the first second. The camera then dives below the waterline to show how the agent checks the evidence before allocating the budget.
 
 | Time | Scene |
