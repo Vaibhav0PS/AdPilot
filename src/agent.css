@@ -15,10 +15,85 @@
 /* ------------------------------------------------------------ what it is */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
-  gap: 40px;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 36px;
   align-items: center;
   padding: 16px 0 14px;
+}
+#agent .filmCard {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  text-align: left;
+  border: 1px solid #cefb6866;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--panel);
+}
+#agent .filmCard:hover {
+  border-color: var(--lime);
+  box-shadow: 0 0 0 3px #cefb6826;
+}
+.filmShot {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+}
+.filmShot img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.filmPlay {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--lime);
+  color: #15190c;
+  box-shadow: 0 8px 28px #0007;
+}
+.filmPlay svg {
+  width: 24px;
+  height: 24px;
+  margin-left: 3px;
+}
+.filmLabel {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 14px;
+}
+.filmLabel b {
+  font-size: 15px;
+  font-weight: 640;
+}
+.filmLabel small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 450;
+}
+dialog.wide.film {
+  width: min(1280px, 94vw, (100vh - 150px) * 16 / 9);
+  max-width: 94vw;
+  padding: 16px;
+}
+dialog.film video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  display: block;
+  margin-top: 12px;
+  border-radius: 10px;
+  background: #000;
 }
 .eyebrow {
   color: var(--lime);
@@ -44,21 +119,22 @@
 }
 .how {
   list-style: none;
-  margin: 0;
+  margin: 14px 0 0;
   padding: 0;
-  display: grid;
-  gap: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
 }
 .how li {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   color: #c9cccb;
-  font-size: 13px;
+  font-size: 12px;
 }
 .how b {
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   flex: none;
   display: grid;
   place-items: center;

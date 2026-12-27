@@ -1,12 +1,12 @@
 # AdPilot
 
-**[Download the hackathon film · 2:09 · 3K at 60 fps](https://github.com/Vaibhav0PS/AdPilot/raw/refs/heads/main/demo/AdPilot-Iceberg.mp4)** · [English subtitles](demo/AdPilot-Iceberg.srt) · [Chapters and cost breakdown](demo/README.md)
+**[Download the hackathon film · 1:47 · 3K at 60 fps](https://github.com/Vaibhav0PS/AdPilot/raw/refs/heads/main/demo/AdPilot-Iceberg.mp4)** · [English subtitles](demo/AdPilot-Iceberg.srt) · [Chapters and cost breakdown](demo/README.md)
 
 **The cheapest ad in Delhi gets $0, because the agent watched it.** It costs $4 per order, the best of all five deliveries. The client's rule says the soda can must appear in the first second. This cut shows two full seconds of orange slice first.
 
 ### [Try the live demo](https://tln2mbuvy4aysejn4yg25uzkai0ulhbr.lambda-url.ap-south-1.on.aws/)
 
-Pick a client, guess which ad you would fund, then press **Let the agent decide**. No account needed. The three brands and every report are fictional.
+Press **See how it works** for the 1:47 film. Or pick a client, guess which ad you would fund, then press **Let the agent decide**. No account needed. The three brands and every report are fictional.
 
 ![The agent's evidence: frames it checked and the ad it refused](docs/agent.png)
 

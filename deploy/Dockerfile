@@ -11,6 +11,8 @@ COPY scripts scripts
 COPY dist dist
 COPY dataset dataset
 COPY deploy/seed-cache seed-cache
+# The "See how it works" video, served at /api/film.
+COPY demo/AdPilot-Iceberg.mp4 demo/AdPilot-Iceberg.mp4
 
 ENV PORT=8080 \
     AWS_LWA_INVOKE_MODE=response_stream \

@@ -6,4 +6,5 @@
 !dataset
 !deploy/requirements.txt
 !deploy/seed-cache
+!demo/AdPilot-Iceberg.mp4
 **/__pycache__

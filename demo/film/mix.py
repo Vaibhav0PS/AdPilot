@@ -18,12 +18,11 @@ def insert(target,at,x,left,right,level,ramp=.045):
         p*=level/np.max(abs(p))
     target[a:a+len(p)]+=fade(p,min(len(p)//3,round(ramp*sr)))
 
-for k,lo,hi in [(0,0,16),(15.82,16,32),(31.82,16,32),(47.82,16,26.62)]:
+for k,lo,hi in [(0,0,16),(15.82,16,32),(31.82,16,32)]:
     insert(bed,k,score,lo,hi,.046,.08)
 # Recue the music at its original tempo. Only the narration is faster.
-insert(bed,60.32/rate,deep,0,36.15,.046,.85)
-insert(bed,m['cost']/rate,score,16,32,.041,.1)
-insert(bed,m['cost']/rate+16,score,16,21.05,.038,.19)
+insert(bed,46.96,deep,0,31.05,.046,.85)
+insert(bed,m['cost']/rate,score,16,31,.041,.22)
 insert(bed,len(v)/sr-16,score,32,48,.046,.48)
 # Ride underneath complete phrases, leaving space for the speaker's breaths.
 energy=np.sqrt(np.mean(v.reshape(-1,48,2)**2,axis=(1,2)))

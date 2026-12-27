@@ -34,6 +34,9 @@ import video_review  # noqa: E402
 
 ROOT = AGENT_DIR.parent
 DIST = ROOT / "dist"
+FILM = ROOT / "demo" / "AdPilot-Iceberg.mp4"
+# Below the 6 MB that Lambda streams at full speed, so playback and seeking start at once.
+FILM_CHUNK = 4 * 1024 * 1024
 PORT = int(os.environ.get("PORT") or 8787)
 PROVIDER = "nova"
 # Hard ceiling for one run. The agent's own ledger stops before exceeding it.
@@ -219,7 +222,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def send_file(self, root: Path, relative: str, cache: str = "no-cache"):
+    def send_file(self, root: Path, relative: str, cache: str = "no-cache", chunk_limit: int = 0):
         path = (root / relative).resolve()
         if not path.is_relative_to(root.resolve()) or not path.is_file():
             self.send_error(404)
@@ -236,6 +239,8 @@ class Handler(BaseHTTPRequestHandler):
             if start > end:
                 self.send_error(416)
                 return
+            if chunk_limit:  # the player asks for the next part when it needs it
+                end = min(end, start + chunk_limit - 1)
         self.send_response(206 if match else 200)
         self.send_header("Content-Type", mimetypes.guess_type(path.name)[0] or "application/octet-stream")
         self.send_header("Accept-Ranges", "bytes")
@@ -282,6 +287,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+        elif path == "/api/film":
+            self.send_file(FILM.parent, FILM.name, "public, max-age=300", chunk_limit=FILM_CHUNK)
         elif path.startswith("/api/media/"):
             self.send_file(config.DATASET_DIR / "media", path.removeprefix("/api/media/"), "public, max-age=3600")
         elif DIST.is_dir():

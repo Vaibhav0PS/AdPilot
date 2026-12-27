@@ -1,4 +1,4 @@
-"""Conform two narrators to a 129-second cut, preserving their pitches.
+"""Conform both narrators to 1.20x playback, preserving their pitches.
 
 The narration WAV and its PocketSphinx word alignments live in film/cache.
 The public soundtrack and JSON are sufficient for both renderers.
@@ -14,7 +14,8 @@ demo = Path(__file__).resolve().parents[1]
 cache = demo / 'film/cache'
 exe = imageio_ffmpeg.get_ffmpeg_exe()
 sr = 48000
-frames = 129 * 60
+speed = 1.20
+frames = round(129 * 60 / speed)
 rate = 8130 / frames  # Original animation seconds per finished second
 
 # The row key is a picture cue. A vertical bar starts a new caption.
@@ -100,7 +101,7 @@ def duet():
                            '-ar', str(sr), '-ac', '2', '-f', 'f32le', '-'])
     speech = np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
     assert len(speech) == frames * sr // 60
-    # Use the continuous Sola read at its recorded pace, including the guess.
+    # Conform each original take once so the two voices keep their pitch.
     take = read(cache / 'sola.wav')
     case = json.loads((cache / 'sola-alignment.json').read_text())
     start = next(i for i, w in enumerate(words) if w[0] == 'sola')
@@ -116,12 +117,15 @@ def duet():
         item[1] += .044
         item[2] += .044
     offset = 17.62
-    a, b = round(offset*sr), round(55*sr)
-    take = fade(take[:b-a], 1680)
+    a, b = round(offset*sr/speed), round(55*sr/speed)
+    conformed = sp.check_output([exe, '-v', 'error', '-f', 'f32le', '-ar', str(sr),
+                                 '-ac', '2', '-i', '-', '-af', f'atempo={speed}',
+                                 '-f', 'f32le', '-'], input=take.astype('f').tobytes())
+    take = fade(np.frombuffer(conformed, np.float32).reshape(-1, 2)[:b-a].copy(), 1680)
     speech[a:b] = take * 5.06
     speech[a-720:a] *= np.linspace(1,0,720)[:,None]
     speech[b:b+720] *= np.linspace(0,1,720)[:,None]
-    words[start:end] = [[w, (offset+t)*rate, (offset+stop)*rate] for w,t,stop in case]
+    words[start:end] = [[w, (offset+t)*rate/speed, (offset+stop)*rate/speed] for w,t,stop in case]
     return speech, words
 
 
@@ -162,7 +166,7 @@ def build():
         for n, c in enumerate(cues, 1))+'\n', encoding='utf8')
     preview = demo / 'film/preview'
     preview.mkdir(exist_ok=True)
-    sample = fade(speech[round(14.49*sr):round(26.05*sr)].copy(), 840)
+    sample = fade(speech[round(14.49*sr/speed):round(26.05*sr/speed)].copy(), 840)
     for ext in ['.wav', '.mp3']:
         write(sample, preview / ('Voice'+ext))
     np.save(cache / 'speech.npy', speech)

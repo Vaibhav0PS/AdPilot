@@ -386,9 +386,22 @@ function compareEndings(start) {
   $("again").onclick = replay;
   replay();
 }
+$("watchFilm").onclick = () => {
+  $("modal").classList.add("wide", "film");
+  openModal(
+    "See how it works",
+    '<video controls autoplay playsinline poster="./film-poster.jpg" src="./api/film"></video>',
+  );
+};
 $("modal").onclose = () => {
   cancelAnimationFrame(previewFrame);
-  $("modal").classList.remove("wide");
+  $("modal").classList.remove("wide", "film");
+  // Stop the sound and the download before the player is removed.
+  for (const v of $("body").querySelectorAll("video")) {
+    v.pause();
+    v.removeAttribute("src");
+    v.load();
+  }
   $("body").replaceChildren();
 };
 $("close").onclick = () => $("modal").close();
