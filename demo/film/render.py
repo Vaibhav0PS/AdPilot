@@ -27,6 +27,7 @@ def encode(first):
     return target
 
 if __name__=='__main__':
+    sp.run(['node','film/paint.cjs','preflight'],check=True)
     with cf.ThreadPoolExecutor(max_workers=int(sys.argv[1]) if len(sys.argv)>1 else 3) as pool:
         parts=list(pool.map(encode,range(0,total,300)))
     (out/'cuts.txt').write_text(''.join("file '"+x.name+"'\n" for x in parts))

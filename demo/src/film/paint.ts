@@ -54,8 +54,10 @@ const lengths: Record<string, number> = {
   what: 59,
   w01: 101,
   w03: 101,
-  w04: 101,
-  w05: 101,
+  w06: 101,
+  w07: 101,
+  w08: 101,
+  w10: 101,
   citrus: 210,
   slice: 210,
   offer: 210,
@@ -1063,7 +1065,7 @@ export function paint(c: Context, t: number, images: Images) {
       const x = 1106 - 618 * z;
       const sc = 0.95 + 0.26 * z;
       ui(1749, 420, 870, 583, x, 95, 815 * sc, 546 * sc);
-      mono("12 stills sent on request",x+22,95+546*sc+69,lime,33);
+      mono("12 stills sent on request", x + 22, 95 + 546 * sc + 69, lime, 33);
       if (z > 0.8) {
         fill("#111413", 1513, 0, 407, 940);
         mono("ON AWS", 1532, 279, lime, 42);
