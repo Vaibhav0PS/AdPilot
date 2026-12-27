@@ -220,7 +220,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
     def send_file(self, root: Path, relative: str, cache: str = "no-cache", chunk_limit: int = 0):
         path = (root / relative).resolve()
@@ -249,6 +250,8 @@ class Handler(BaseHTTPRequestHandler):
         if match:
             self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
         self.end_headers()
+        if self.command == "HEAD":
+            return
         with open(path, "rb") as fh:
             fh.seek(start)
             remaining = end - start + 1
@@ -261,6 +264,10 @@ class Handler(BaseHTTPRequestHandler):
                 except (BrokenPipeError, ConnectionError):
                     return
                 remaining -= len(chunk)
+
+    def do_HEAD(self):
+        # Link checkers ask for headers only; the body is skipped where it is written.
+        self.do_GET()
 
     def do_GET(self):
         if not self.local_only():
@@ -286,7 +293,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "public, max-age=3600")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
-            self.wfile.write(body)
+            if self.command != "HEAD":
+                self.wfile.write(body)
         elif path == "/api/film":
             self.send_file(FILM.parent, FILM.name, "public, max-age=300", chunk_limit=FILM_CHUNK)
         elif path.startswith("/api/media/"):
