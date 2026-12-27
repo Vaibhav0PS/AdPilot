@@ -21,7 +21,7 @@ const rnd = (i: number) => {
 };
 const pad = (n: number) => String(n).padStart(2, "0");
 const wallStart = m.wall - 0.06,
-  tvEnd = m.meet - 0.11;
+  tvEnd = 18.628; // Keep the three opening shots on the original cut.
 const change = [
   0,
   m.boxes - 0.06,
@@ -1082,7 +1082,7 @@ export function paint(c: Context, t: number, images: Images) {
     if (!bigger) {
       const p = enter(m.ship + 0.09, 0.58);
       const a = enter(m.estimate - 0.05, 0.39);
-      const f = enter(104.72, 0.46);
+      const f = enter(m.cash - 0.12, 0.46);
       const r = enter(m.per - 0.11, 0.44);
       fill(lime);
       // Receipt feeds upward. The model cost gets a separate line from the estimate.
@@ -1092,7 +1092,7 @@ export function paint(c: Context, t: number, images: Images) {
         if (a === 0) txt("Cost.", 68, 630, 344, black, "normal Impact");
         if (a > 0) {
           const amount =
-            t < 103.65
+            t < m.ship + 0.09
               ? "$16.25"
               : p < 1
                 ? "$" + (16.25 - 15.35 * p).toFixed(2)
@@ -1236,12 +1236,12 @@ export function paint(c: Context, t: number, images: Images) {
     move(960, 1027, scale, 0, () => {
       cue.words.forEach((word, i) => {
         const highlight =
-          /\$|refused|90¢|cost|tip|8%|zero|500|1960|adpilot/i.test(word.label);
+          /\$|^out\.$|90¢|cost|tip|8%|zero|500|1960|adpilot/i.test(word.label);
         const active =
           t >= word.t && (!cue.words[i + 1] || t < cue.words[i + 1].t);
         const bump = active ? sin(PI * clamp((t - word.t) / 0.193)) : 0;
         const col = active
-          ? word.label === "Refused."
+          ? word.label === "out." && t >= m.refuse
             ? "#ff7852"
             : lime
           : t < word.t

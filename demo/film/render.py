@@ -2,11 +2,14 @@
 import concurrent.futures as cf
 from pathlib import Path
 import imageio_ffmpeg as ff
-import json, os, subprocess as sp, sys, time
+import json, os, subprocess as sp, sys, time, hashlib
 
 os.chdir(Path(__file__).resolve().parents[1])
 exe=ff.get_ffmpeg_exe()
-out=Path("out/iceberg")
+# A changed word time invalidates the baked-in captions even if duration is unchanged.
+inputs=['src/film/timeline.json','src/film/paint.ts','film/paint.cjs']
+revision=hashlib.sha256(b''.join(Path(p).read_bytes() for p in inputs)).hexdigest()[:12]
+out=Path("out/iceberg")/revision
 out.mkdir(exist_ok=True,parents=True)
 total=json.loads(Path('src/film/timeline.json').read_text())['frames']
 def timestamps(path):
