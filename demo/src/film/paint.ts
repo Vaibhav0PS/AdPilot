@@ -1,5 +1,5 @@
 import timeline from "./timeline.json";
-export const { marks: m, frames, cues } = timeline;
+export const { marks: m, frames, cues, rate } = timeline;
 type Context = CanvasRenderingContext2D;
 type Images = Record<string, CanvasImageSource>;
 const white = "#fbf4dc",
@@ -72,8 +72,9 @@ const frameAt = (id: string, s: number) =>
   "/" +
   (Math.max(0, Math.floor(s * 30)) % (lengths[id] || 102)) +
   ".jpg";
-const orangeStart = 46.55;
-const testFrame = (t: number) => Math.floor(clamp((t - orangeStart) / 2) * 60);
+// Keep the evidence replay at 30 source frames per real second.
+const testFrame = (t: number) =>
+  Math.floor(clamp((t - m.orangeStart) / (2 * rate)) * 60);
 const layerKeys = [
   m.cutoff,
   m.quote,
@@ -85,7 +86,8 @@ const layerKeys = [
 ];
 const level = (t: number) =>
   Math.max(0, layerKeys.filter((v) => t >= v - 0.1).length - 1);
-export function sources(t: number) {
+export function sources(seconds: number) {
+  const t = seconds * rate;
   const a: Record<string, string> = {};
   if (t < tvEnd) {
     const ch = current(t),
@@ -124,7 +126,9 @@ export function sources(t: number) {
   }
   return a;
 }
-export function paint(c: Context, t: number, images: Images) {
+export function paint(c: Context, seconds: number, images: Images) {
+  // Screen choreography follows the edit clock. Captions use the audio clock.
+  const t = seconds * rate;
   const fill = (
     color: string | CanvasGradient,
     x = 0,
@@ -603,8 +607,8 @@ export function paint(c: Context, t: number, images: Images) {
           if (t >= m.fund - 0.04) {
             fill(black, 0, 698, 555, 101, 8);
             txt("Fund this ad?", 36, 766, 49, white);
-            if (t >= 27.02) {
-              const v = Math.floor((t - 27.02) / 0.51);
+            if (t >= m.countdown) {
+              const v = Math.floor((t - m.countdown) / 0.51);
               circ(487, 749, 39, lime);
               txt(
                 String(Math.max(1, 3 - v)),
@@ -1226,7 +1230,7 @@ export function paint(c: Context, t: number, images: Images) {
   c.restore();
   // Dedicated subtitle rail. A word always occupies its final width.
   fill("#080f14", 0, 940, 1920, 140);
-  const cue = cues.find((a) => a.t <= t && t < a.end);
+  const cue = cues.find((a) => a.t <= seconds && seconds < a.end);
   if (cue) {
     c.font = "bold 53px Arial";
     const widths = cue.words.map((w) => c.measureText(w.label).width);
@@ -1238,13 +1242,13 @@ export function paint(c: Context, t: number, images: Images) {
         const highlight =
           /\$|^out\.$|90¢|cost|tip|8%|zero|500|1960|adpilot/i.test(word.label);
         const active =
-          t >= word.t && (!cue.words[i + 1] || t < cue.words[i + 1].t);
-        const bump = active ? sin(PI * clamp((t - word.t) / 0.193)) : 0;
+          seconds >= word.t && (!cue.words[i + 1] || seconds < cue.words[i + 1].t);
+        const bump = active ? sin(PI * clamp((seconds - word.t) / 0.18)) : 0;
         const col = active
           ? word.label === "out." && t >= m.refuse
             ? "#ff7852"
             : lime
-          : t < word.t
+          : seconds < word.t
             ? "#b8c2c9"
             : highlight
               ? "#d6ffc0"
@@ -1266,7 +1270,7 @@ export function paint(c: Context, t: number, images: Images) {
     t >= m.upload && t < m.cost ? cyan : lime,
     0,
     1075,
-    1920 * clamp((t * 60) / frames),
+    1920 * clamp((seconds * 60) / frames),
     5,
   );
 }

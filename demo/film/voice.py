@@ -1,4 +1,4 @@
-"""Synchronise the new continuous narration without stretching the speech.
+"""Conform two narrators to a 129-second cut, preserving their pitches.
 
 The narration WAV and its PocketSphinx word alignments live in film/cache.
 The public soundtrack and JSON are sufficient for both renderers.
@@ -14,6 +14,8 @@ demo = Path(__file__).resolve().parents[1]
 cache = demo / 'film/cache'
 exe = imageio_ffmpeg.get_ffmpeg_exe()
 sr = 48000
+frames = 129 * 60
+rate = 8130 / frames  # Original animation seconds per finished second
 
 # The row key is a picture cue. A vertical bar starts a new caption.
 # Numeric suffixes group several spoken words under one printed token.
@@ -91,15 +93,45 @@ def tc(s):
     return f'00:{n // 60000:02d}:{n // 1000 % 60:02d},{n % 1000:03d}'
 
 
-def build():
+def duet():
     words = json.loads((cache / 'read-alignment.json').read_text())
-    speech = read(cache / 'narration.wav')
-    assert len(speech) == 8130 * sr // 60
+    raw = sp.check_output([exe, '-v', 'error', '-i', cache/'narration.wav',
+                           '-af', f'atempo={rate},apad', '-t', str(frames/60),
+                           '-ar', str(sr), '-ac', '2', '-f', 'f32le', '-'])
+    speech = np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+    assert len(speech) == frames * sr // 60
+    # Use the continuous Sola read at its recorded pace, including the guess.
+    take = read(cache / 'sola.wav')
+    case = json.loads((cache / 'sola-alignment.json').read_text())
+    start = next(i for i, w in enumerate(words) if w[0] == 'sola')
+    end = next(i for i, w in enumerate(words) if w[1] > 57.5)
+    # Restore the almost inaudible final consonant of "shows" from "dollars".
+    z = fade(take[round(35.588*sr):round(35.662*sr)].copy(), 720)
+    pos = round(36.36*sr)
+    take = np.concatenate([take[:pos], z[720:-720], take[pos:]])
+    take[pos-720:pos] = take[pos-720:pos]*np.linspace(1,0,720)[:,None] + z[:720]
+    tail = pos + len(z) - 1440
+    take[tail:tail+720] = take[tail:tail+720]*np.linspace(0,1,720)[:,None] + z[-720:]
+    for item in case[-2:]:
+        item[1] += .044
+        item[2] += .044
+    offset = 17.62
+    a, b = round(offset*sr), round(55*sr)
+    take = fade(take[:b-a], 1680)
+    speech[a:b] = take * 5.06
+    speech[a-720:a] *= np.linspace(1,0,720)[:,None]
+    speech[b:b+720] *= np.linspace(0,1,720)[:,None]
+    words[start:end] = [[w, (offset+t)*rate, (offset+stop)*rate] for w,t,stop in case]
+    return speech, words
+
+
+def build():
+    speech, words = duet()
     marks, cues = {}, []
     index = 0
     for row in script.splitlines():
         name, txt = row.split(' ', 1)
-        marks[name] = words[index][1]
+        marks[name] = round(words[index][1], 4)
         for phrase in txt.split('|'):
             tokens = []
             for raw in phrase.split():
@@ -108,9 +140,9 @@ def build():
                 if not count:
                     assert label.lower().strip('.,?') == spoken, (label, spoken)
                 index += int(count or 1)
-                tokens.append(dict(label=label, t=t))
+                tokens.append(dict(label=label, t=round(t/rate, 3)))
             stop = words[index-1][2]
-            cues.append(dict(t=tokens[0]['t'], end=round(stop+.12, 3), words=tokens))
+            cues.append(dict(t=tokens[0]['t'], end=round(stop/rate+.12, 3), words=tokens))
     assert index == len(words)
     for c, d in zip(cues, cues[1:]):
         c['end'] = min(c['end'], d['t'])
@@ -120,7 +152,9 @@ def build():
     marks['tip'] = next(w[1] for w in words if w[0] == "that's" and 61 < w[1] < 63)
     marks['cost'] = next(w[1] for w in words if w[0] == 'cost' and 96 < w[1] < 98)
     marks['cash'] = next(w[1] for w in words if w[0] == 'ninety')
-    clock = dict(frames=len(speech) // 800, marks=marks, cues=cues)
+    marks['countdown'] = round(marks['catch'] - 1.66, 4)
+    marks['orangeStart'] = round(marks['orange'] + .1, 4)
+    clock = dict(frames=frames, rate=rate, marks=marks, cues=cues)
     (demo / 'src/film/timeline.json').write_text(json.dumps(clock, ensure_ascii=False, indent=2)+'\n',
                                                 encoding='utf8')
     (demo / 'AdPilot-Iceberg.srt').write_text('\n\n'.join(
@@ -128,7 +162,7 @@ def build():
         for n, c in enumerate(cues, 1))+'\n', encoding='utf8')
     preview = demo / 'film/preview'
     preview.mkdir(exist_ok=True)
-    sample = fade(speech[round(38.38*sr):round(50.8*sr)].copy(), 840)
+    sample = fade(speech[round(14.49*sr):round(26.05*sr)].copy(), 840)
     for ext in ['.wav', '.mp3']:
         write(sample, preview / ('Voice'+ext))
     np.save(cache / 'speech.npy', speech)
